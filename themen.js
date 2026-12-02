@@ -259,12 +259,12 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   }
   const fragment=document.createDocumentFragment();
   for(const [i,id,title,a,b,basis,summary] of found.slice(0,visible)){
-   const ch=channels[i],url="https://www.youtube.com/watch?v="+id,c=el("article",null,"topic-card");
+   const ch=channels[i],url="./lernvideo.html?v="+id,c=el("article",null,"topic-card");
    if(allow){
-    const preview=link("",url),img=el("img");img.alt="";img.width=320;img.height=180;img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";
-    preview.setAttribute("aria-label",title+" auf YouTube");img.src="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg";preview.append(img);c.append(preview);
+    const preview=link("",url,false),img=el("img");img.alt="";img.width=320;img.height=180;img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";
+    preview.setAttribute("aria-label",title+" zum Lernvideo");img.src="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg";preview.append(img);c.append(preview);
    }
-   const body=el("div",null,"topic-card-body"),h=el("h3");h.append(link(title,url));
+   const body=el("div",null,"topic-card-body"),h=el("h3");h.append(link(title,url,false));
    const tag=el("p",null,"topic-tag");tag.append(link(a,activePath(a),false),document.createTextNode(" › "),link(b,activePath(a,b),false));
    const by=el("p",null,"topic-by");
    by.append(link(ch.name,topicPath("","",grade,ch.handle.toLowerCase()),false));

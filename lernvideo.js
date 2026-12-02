@@ -1,0 +1,112 @@
+"use strict";
+const LEARNING_ID=/^[\w-]{11}$/;
+const TOOL_RULES=[
+ [/\bp\s*[-–−]?\s*q\s*formel|\bp\s*[-–−]?\s*q\s*-\s*formel/i,"p-q-Formel ausprobieren","./umrechner.html?bereich=mathe&formel=pq"],
+ [/kreisfläche|kreis.*flächeninhalt/i,"Kreisfläche berechnen","./umrechner.html?bereich=mathe&formel=circleArea"],
+ [/kreis.*umfang/i,"Kreisumfang berechnen","./umrechner.html?bereich=mathe&formel=circleCirc"],
+ [/satz des pythagoras/i,"Satz des Pythagoras anwenden","./umrechner.html?bereich=mathe&formel=pythagoras"],
+ [/dreieck.*flächeninhalt/i,"Dreiecksfläche berechnen","./umrechner.html?bereich=mathe&formel=triangle"],
+ [/rechteck.*flächeninhalt/i,"Rechteckfläche berechnen","./umrechner.html?bereich=mathe&formel=rectangle"],
+ [/nullstellen|parabel|sinusfunktion|lineare funktion/i,"Funktion zeichnen und untersuchen","./graph.html"],
+ [/binär|hexadezimal|dualzahl/i,"Zahlensysteme umrechnen","./umrechner.html?bereich=informatik&werkzeug=zahlensysteme"],
+ [/aussagenlogik|wahrheitstabelle/i,"Aussagenlogik ausprobieren","./umrechner.html?bereich=informatik&werkzeug=logik"],
+ [/prozentrechnung|prozentwert|grundwert/i,"Prozentrechnung ausprobieren","./umrechner.html?bereich=wirtschaft&formel=percent"]
+];
+function learningTools(title){return TOOL_RULES.filter(([re])=>re.test(title)).map(([,label,url])=>({label,url}));}
+function learningChapters(note){
+ if(!note||!Array.isArray(note.chapters)||!Number.isInteger(note.duration)||note.duration<=0)return [];
+ let end=-1;
+ return note.chapters.filter(item=>{
+  if(!Array.isArray(item))return false;
+  const [seconds,title]=item;
+  if(!Number.isInteger(seconds)||seconds<=end||seconds>=note.duration||typeof title!=="string"||!title.trim())return false;
+  end=seconds;return true;
+ });
+}
+function learningPlayer(id,seconds=0,play=false){
+ if(!LEARNING_ID.test(id))return "";
+ const u=new URL("https://www.youtube-nocookie.com/embed/"+id);
+ if(Number.isInteger(seconds)&&seconds>0)u.searchParams.set("start",String(seconds));
+ if(play)u.searchParams.set("autoplay","1");
+ return u.href;
+}
+function learningPath(id,seconds=0){
+ if(!LEARNING_ID.test(id))return "./themen.html";
+ const p=new URLSearchParams({v:id});
+ if(Number.isInteger(seconds)&&seconds>0)p.set("t",String(seconds));
+ return "./lernvideo.html?"+p;
+}
+if(typeof module!=="undefined")module.exports={learningTools,learningChapters,learningPlayer,learningPath};
+if(typeof document!=="undefined"&&document.querySelector("#learning-root")){
+ const $=s=>document.querySelector(s),el=(tag,value)=>Object.assign(document.createElement(tag),value?{textContent:value}:{});
+ const params=new URLSearchParams(location.search),id=params.get("v")??"",status=$("#video-status");
+ const read=url=>fetch(url).then(r=>{if(!r.ok)throw Error();return r.json();});
+ function link(text,href){const a=el("a",text);a.href=href;return a;}
+ const catalogPath=(p={})=>"./themen.html?"+new URLSearchParams(p);
+ const clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+ let ready=false,current=0,title="Lernvideo",consent=false;
+ window.addEventListener("rechner4m3:share",e=>{
+  if(!ready){e.detail.error="Dieses Lernvideo ist noch nicht verfügbar.";return;}
+  e.detail.url=new URL(learningPath(id,current),location.href).href;e.detail.title=title+" · Rechner4M3";
+ });
+ function init(row,ch,date,note){
+  title=row[2];document.title=title+" · Rechner4M3";$("#video-title").textContent=title;
+  const meta=$("#video-meta"),handle=ch.handle.toLowerCase(),crumb=$("#video-crumb");
+  const channelLink=link(ch.name,catalogPath({kanal:handle})),arrow=el("span","›");
+  arrow.setAttribute("aria-hidden","true");crumb.before(channelLink.cloneNode(true),arrow);
+  meta.append(channelLink);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(date??"")&&!Number.isNaN(Date.parse(date))){
+   const time=el("time",new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z")));
+   time.dateTime=date;meta.append(document.createTextNode(" · "),time);
+  }
+  meta.append(document.createTextNode(" · "),link(row[3],catalogPath({kanal:handle,thema:row[3]})),document.createTextNode(" › "),link(row[4],catalogPath({kanal:handle,thema:row[3],unterthema:row[4]})));
+  $("#video-summary").textContent=note?.summary||row[6]||"Das Video ist im Katalog dem Thema „"+row[4]+"“ zugeordnet. Ein eigener Erklärungstext ist noch nicht hinterlegt.";
+  const source=$("#video-source");source.textContent=note?.source??(row[6]?"Kurzbeschreibung aus dem Lernvideokatalog.":"");source.hidden=!source.textContent;
+  const chapters=learningChapters(note),chapterList=$("#video-chapters");
+  const select=Number(params.get("t"));if(chapters.some(([s])=>s===select))current=select;
+  const toggle=$("#yt-thumbs"),frame=$("#video-frame"),enable=$("#video-enable"),external=$("#video-external");
+  consent=toggle.getAttribute("aria-pressed")==="true";
+  function showPlayer(play=false){
+   const u=new URL("https://www.youtube.com/watch");u.searchParams.set("v",id);
+   if(current)u.searchParams.set("t",String(current)+"s");
+   external.href=u.href;enable.hidden=consent;
+   $("#video-privacy").textContent=consent?"Du bleibst auf Rechner4M3. Falls YouTube das Einbetten nicht erlaubt, öffne das Video über den YouTube-Link.":"Der Player wird von YouTube bereitgestellt und erst mit deiner Freigabe geladen. Die Freigabe gilt auch für Vorschaubilder.";
+   frame.replaceChildren();
+   if(consent){
+    const player=el("iframe");player.title="YouTube-Player: "+title;player.referrerPolicy="strict-origin-when-cross-origin";
+    player.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";player.allowFullscreen=true;
+    player.src=learningPlayer(id,current,play);frame.append(player);
+   }
+   chapterList.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",String(Number(b.dataset.seconds)===current)));
+  }
+  window.addEventListener("rechner4m3:thumbnails",e=>{consent=e.detail.enabled;showPlayer(false);});
+  enable.addEventListener("click",()=>toggle.click());
+  if(chapters.length){
+   const ol=el("ol");ol.className="learning-chapters";
+   for(const [seconds,label,detail] of chapters){
+    const li=el("li"),button=el("button");button.type="button";button.dataset.seconds=String(seconds);
+    button.append(el("strong",clock(seconds)),document.createTextNode(" "+label));
+    if(typeof detail==="string"&&detail)li.append(el("p",detail));
+    button.addEventListener("click",()=>{
+     current=seconds;history.replaceState(null,"",learningPath(id,current));showPlayer(consent);
+     if(consent)frame.scrollIntoView({block:"start"});else enable.focus();
+    });
+    li.prepend(button);ol.append(li);
+   }
+   chapterList.append(ol);
+  }else chapterList.append(el("p","Für dieses Video sind noch keine Kapitel mit belegten Zeitmarken hinterlegt."));
+  const tools=learningTools(title),list=$("#video-tool-links");
+  for(const t of tools){const li=el("li");li.append(link(t.label,t.url));list.append(li);}
+  $("#video-tools").hidden=!tools.length;
+  status.hidden=true;$("#video-content").hidden=false;ready=true;showPlayer();
+ }
+ if(!LEARNING_ID.test(id)){status.textContent="Dieses Lernvideo gehört nicht zum Katalog.";}
+ else Promise.all([
+  read("./data/themen.json"),read("./data/kanaele.json"),
+  read("./data/upload-dates.json").catch(()=>({})),read("./data/lernnotizen.json").catch(()=>({}))
+ ]).then(([catalog,channels,dates,notes])=>{
+  const row=catalog.videos.find(r=>r[1]===id),ch=row&&channels[row[0]];
+  if(!ch){status.textContent="Dieses Lernvideo gehört nicht zum Katalog.";return;}
+  init(row,ch,dates[id],notes[id]);
+ }).catch(()=>{status.textContent="Das Lernvideo konnte nicht geladen werden. Lade die Seite bitte neu.";});
+}

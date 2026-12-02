@@ -1,0 +1,29 @@
+{
+  "Xse_M-OY9W0": {
+    "summary": "Mai erklärt, was die p-q-Formel ist und wie sie beim Lösen quadratischer Gleichungen hilft.",
+    "source": "Zusammenfassung nach der Videobeschreibung des Kanals."
+  },
+  "EwITpDN5W1w": {
+    "summary": "Lehrerschmidt stellt die p-q-Formel vor und rechnet Beispiele. In der Beschreibung erklärt er den Zusammenhang zwischen reellen Lösungen und Schnittpunkten mit der x-Achse.",
+    "source": "Überblick nach der Kanalbeschreibung. Zeitmarken aus den automatisch erstellten YouTube-Kapiteln.",
+    "duration": 913,
+    "chapters": [
+      [0, "Einstieg"],
+      [20, "Die p-q-Formel"],
+      [107, "Erstes Rechenbeispiel"],
+      [419, "Weiteres Rechenbeispiel"],
+      [756, "Beispiel mit negativem p"]
+    ]
+  },
+  "CAjWHNvYCU0": {
+    "summary": "Lehrerschmidt beginnt mit den Fachbegriffen zum Kreis. Danach geht es um zwei verschiedene Größen: die Fläche innerhalb des Kreises und die Länge seines Randes.",
+    "source": "Überblick nach der Kanalbeschreibung. Zeitmarken aus den automatisch erstellten YouTube-Kapiteln.",
+    "duration": 446,
+    "chapters": [
+      [0, "Einführung und Fachbegriffe"],
+      [157, "Flächeninhalt des Kreises"],
+      [250, "Weiteres zur Kreisfläche"],
+      [338, "Kreisumfang"]
+    ]
+  }
+}

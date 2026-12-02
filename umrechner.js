@@ -302,7 +302,7 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
     if(!thumbs){card.querySelector(".formula-thumb")?.remove();return;}
     if(card.querySelector(".formula-thumb"))return;
     const a=card.querySelector("h3 a").cloneNode();
-    const label=a.textContent;a.textContent="";a.className="formula-thumb";a.setAttribute("aria-label",label+" auf YouTube öffnen");
+    const label=a.textContent;a.textContent="";a.className="formula-thumb";a.setAttribute("aria-label",label+" als Lernvideo öffnen");
     const img=node("img");img.alt="";img.width=480;img.height=360;img.loading="lazy";
     img.src="https://i.ytimg.com/vi/"+card.dataset.video+"/hqdefault.jpg";
     img.addEventListener("error",()=>a.remove(),{once:true});a.append(img);card.prepend(a);
@@ -320,7 +320,7 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
     for(const video of formulaVideoIds[id]){
      const v=index.get(video), ch=v&&channels[v[0]];
      if(!ch)continue;
-     const a=node("a",v[2]);a.href="https://www.youtube.com/watch?v="+video;a.target="_blank";a.rel="noopener noreferrer";
+     const a=node("a",v[2]);a.href="./lernvideo.html?v="+video;
      const h=node("h3");h.append(a);const body=node("div");body.className="topic-card-body";
      const by=node("p",ch.name);by.className="topic-by";body.append(h,by);
      const card=node("article");card.className="topic-card";card.dataset.video=video;card.append(body);out.push(card);

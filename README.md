@@ -45,3 +45,6 @@ Der Kopfbereich steuert die YouTube-Vorschaubilder zentral. Das Teilen-Symbol ve
 Unter **Rechner** kann zwischen Standard und Wissenschaft gewechselt werden. Der Browser merkt sich den zuletzt gewählten Modus; direkte Links mit `#rechner` und `#wissenschaft` bleiben gültig.
 
 Kanalnamen öffnen interne, durchsuchbare Kanalseiten. Die Themenübersicht steht vor der Videoliste und zeigt nur Themen und Unterthemen mit Treffern im jeweiligen Kanal und bei den gewählten Filtern. Videokarten zeigen das bestätigte YouTube-Veröffentlichungsdatum. Kanalseiten sortieren absteigend nach Datum; Videos ohne bestätigtes Datum stehen danach und werden als solche gekennzeichnet. Ein direkter Kanalfilter ändert keine gespeicherten Favoriten.
+
+## Lernvideoseiten
+Die Karten öffnen eine gemeinsame Lernvideoseite mit YouTube-Player nach Freigabe, direktem YouTube-Link, kurzer Einordnung und passenden Rechnerwerkzeugen. Kapitel springen zu belegten Stellen. `data/lernnotizen.json` enthält die optionalen Erklärungen und Zeitmarken; Videos ohne Notizen bleiben mit demselben Player und Layout verfügbar.
