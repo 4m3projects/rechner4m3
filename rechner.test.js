@@ -13,14 +13,14 @@ test("Live-Vorschau, Bestätigung und wiederverwendbarer Verlauf",()=>{
   function el(tag){
    return {tagName:tag.toUpperCase(),children:[],listeners:{},dataset:{},attrs:{},classList:{toggle(){}},textContent:"",value:"",hidden:false,selectionStart:0,selectionEnd:0,
     append(...x){this.children.push(...x);},replaceChildren(){this.children=[];},
-    addEventListener(k,f){this.listeners[k]=f;},setAttribute(k,v){this.attrs[k]=v;},
+    addEventListener(k,f){this.listeners[k]=f;},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},
     setRangeText(t,a,b){this.value=this.value.slice(0,a)+t+this.value.slice(b);this.setSelectionRange(a+t.length,a+t.length);},
     setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b;},focus(){doc.activeElement=this;},
     querySelector(){return this.children.find(x=>x.dataset.key==="angle");}
    };
   }
   const dom=Object.fromEntries(["expression","result","calc","standard","scientific","history-list","history-empty"].map(n=>["#"+n,el(n==="expression"?"input":"div")]));
-  const modes=[el("button"),el("button")];modes[0].dataset.mode="std";modes[1].dataset.mode="sci";
+  const modes=[el("button"),el("button")];modes[0].dataset.calculatorMode="std";modes[1].dataset.calculatorMode="sci";
   const doc={querySelector:n=>dom[n],querySelectorAll:()=>modes,createElement:el,addEventListener(){}};
   const getItem=k=>storage.get(k),setItem=(k,v)=>storage.set(k,v);
   vm.runInNewContext(src,{document:doc,window:{localStorage:{getItem,setItem}},Intl});

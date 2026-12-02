@@ -117,14 +117,25 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
    p.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&document.activeElement===input&&e.target.closest("button"))e.preventDefault();});
    p.addEventListener("click",e=>{const b=e.target.closest("[data-key]");if(b)act(b.dataset.key,b);});
  }
+ window.addEventListener?.("rechner4m3:share",e=>{
+  const u=new URL(e.detail.url);u.hash=science.hidden?"rechner":"wissenschaft";e.detail.url=u.href;
+ });
  const modeLinks=document.querySelectorAll("[data-calculator-mode]");
+ const MODE_KEY="rechner4m3.mode.v1";
  function setMode(){
-  const sciMode=typeof window.location!=="undefined"&&window.location.hash==="#wissenschaft";
-  science.hidden=!sciMode;
-  const crumb=document.querySelector("#current-view");
-  if(crumb)crumb.textContent=sciMode?"Wissenschaftsrechner":"Rechner";
+  const hash=typeof window.location!=="undefined"?window.location.hash:"";
+  let mode="std";
+  try{mode=window.localStorage.getItem(MODE_KEY)==="sci"?"sci":"std";}catch{}
+  if(hash==="#wissenschaft"||hash==="#rechner"){
+   mode=hash==="#wissenschaft"?"sci":"std";
+   try{window.localStorage.setItem(MODE_KEY,mode);}catch{}
+  }
+  science.hidden=mode!=="sci";
+  const crumb=document.querySelector("#current-view"),heading=document.querySelector("#calc-title");
+  if(crumb)crumb.textContent=mode==="sci"?"Wissenschaftsrechner":"Rechner";
+  if(heading)heading.textContent=mode==="sci"?"Wissenschaftsrechner":"Taschenrechner";
   modeLinks.forEach(link=>{
-   if((link.dataset.calculatorMode==="sci")===sciMode)link.setAttribute("aria-current","page");
+   if(link.dataset.calculatorMode===mode)link.setAttribute("aria-current","true");
    else link.removeAttribute("aria-current");
   });
  }

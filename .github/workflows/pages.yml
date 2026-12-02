@@ -2,6 +2,8 @@ name: Rechner auf GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "35 16 * * 1-5"
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,14 +15,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Rechenfunktionen testen
         run: node --test *.test.js
       - name: Statische Website bereitstellen
         run: |
           mkdir -p dist
-          cp index.html graph.html themen.html style.css rechner.js graph.js themen.js dist/
+          cp index.html graph.html themen.html umrechner.html style.css rechner.js graph.js themen.js umrechner.js dist/
           mkdir -p dist/data
           cp data/kanaele.json data/themen.json dist/data/
+          node scripts/refresh-rates.mjs dist/data/kurse.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -33,3 +33,11 @@ Themen und Unterthemen sind direkt verlinkbar (z. B. `themen.html?thema=Funktion
 **Nach Klasse entdecken** filtert zusätzlich nach Jahrgang oder Schulstufe. Videotitel mit Klassenangabe haben Vorrang; Klassenbereiche aus dem Thema sind nur Richtwerte anhand der verlinkten Lehrpläne, keine Beurteilung einer individuellen Klasse.
 
 Der Kopfbereich steuert die YouTube-Vorschaubilder zentral. Das Teilen-Symbol verwendet, wenn vorhanden, den Systemdialog des Geräts; andernfalls gibt es eine Auswahl zum Kopieren oder Öffnen von WhatsApp. Die Graph-Ansicht teilt dabei die Funktionsliste, Themenseiten teilen ihre Themen- und Klassenadresse ohne persönliche Kanalfavoriten.
+
+## Umrechner
+
+- **Einheiten:** Länge, Fläche, Volumen, Masse, Zeit, Geschwindigkeit, Temperatur, Energie, Leistung, Druck und Winkel.
+- **Währungen:** amtliche EZB-Referenzkurse mit Datum. Keine Transaktionskurse oder Gebühren. GitHub Pages versucht an Werktagen einen neuen Abruf; bei einem Ausfall bleibt der neueste verifizierte Stand verfügbar. Nach sieben Tagen erscheint ein Hinweis.
+- **Formeln:** Elektrik (Ohm, Leistung), Mechanik (Geschwindigkeit, Kraft, Arbeit, Dichte und Druck) und Rechenmodelle aus der Wirtschaft (Prozent, Netto/Brutto mit frei gewähltem Satz, Rabatt, einfache Zinsen, Zinseszins). „Gesucht“ bestimmt, welche anderen Werte eingegeben werden.
+
+Unter **Rechner** kann zwischen Standard und Wissenschaft gewechselt werden. Der Browser merkt sich den zuletzt gewählten Modus; direkte Links mit `#rechner` und `#wissenschaft` bleiben gültig.

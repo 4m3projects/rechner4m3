@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Einheiten und Währungen umrechnen sowie Formeln nach einer gesuchten Größe auflösen."><title>Umrechner · Rechner4M3</title><link rel="stylesheet" href="./style.css"><script defer src="./rechner.js"></script><script defer src="./umrechner.js"></script></head><body class="converter-page">
+<div class="rechner-sticky"><header class="rechner-header"><a class="brand" href="./">Rechner<span>4M3</span></a><nav aria-label="Rechneransichten"><a href="./">Rechner</a><a href="./graph.html">Graph</a><a href="./themen.html">Themen</a><a href="./umrechner.html" aria-current="page">Umrechner</a></nav><div class="rechner-tools-group"><button class="header-action share-trigger" type="button" id="share-page" aria-label="Teilen" title="Link teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.2 10.7l7.6-4.4m-7.6 7l7.6 4.4"/></svg></button><button class="header-action yt-trigger" type="button" id="yt-thumbs" aria-label="YouTube-Vorschaubilder" aria-pressed="false" title="YouTube-Vorschaubilder ein- oder ausschalten"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#101b28"/></svg><span id="yt-thumbs-state" aria-hidden="true">Aus</span></button><a class="tools-link" href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a></div></header>
+<nav class="crumb" aria-label="Brotkrümelnavigation"><a href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a><span aria-hidden="true">›</span><a href="./">Rechner4M3</a><span aria-hidden="true">›</span><span id="converter-crumb" aria-current="page">Umrechner</span></nav></div>
+<main id="converter" class="converter-main">
+<section class="converter-head" aria-labelledby="convert-title"><p class="eyebrow">RECHNER4M3 · ALLTAG UND UNTERRICHT</p><h1 id="convert-title">Umrechner</h1><p>Rechne Einheiten und Währungen um oder löse eine Formel nach der gesuchten Größe auf.</p>
+<nav class="convert-nav" aria-label="Bereiche des Umrechners"><a href="./umrechner.html?bereich=einheiten" data-convert-view="einheiten">Einheiten</a><a href="./umrechner.html?bereich=waehrungen" data-convert-view="waehrungen">Währungen</a><a href="./umrechner.html?bereich=formeln" data-convert-view="formeln">Formeln</a></nav></section>
+<section class="converter-panel" id="units-view" aria-labelledby="unit-title">
+<h2 id="unit-title">Einheiten umrechnen</h2>
+<div class="convert-grid"><label>Größe<select id="unit-category"></select></label><label>Wert<input type="text" inputmode="decimal" id="unit-value" value="1" autocomplete="off"></label>
+<label>Von<select id="unit-from"></select></label><label>Nach<select id="unit-to"></select></label></div>
+<button type="button" class="convert-swap" id="unit-swap">↔ Einheiten tauschen</button>
+<output class="convert-result" id="unit-result" aria-live="polite"></output><p class="graph-help" id="unit-hint">Komma oder Punkt als Dezimalzeichen, ohne Tausendertrennzeichen.</p>
+</section>
+<section class="converter-panel" id="currency-view" aria-labelledby="currency-title" hidden>
+<h2 id="currency-title">Währungsrechner</h2><p id="currency-note" class="graph-help" role="status">Kurse werden geladen …</p>
+<div class="convert-grid"><label>Betrag<input type="text" inputmode="decimal" id="currency-value" value="100" autocomplete="off"></label>
+<label>Von<select id="currency-from" disabled></select></label><label>Nach<select id="currency-to" disabled></select></label></div>
+<button type="button" class="convert-swap" id="currency-swap" disabled>↔ Währungen tauschen</button>
+<output class="convert-result" id="currency-result" aria-live="polite"></output>
+<p class="graph-help">Referenzkurse, keine Live- oder Bankkurse. Gebühren und Aufschläge sind nicht enthalten. <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">Quelle: Europäische Zentralbank</a></p>
+</section>
+<section class="converter-panel" id="formula-view" aria-labelledby="formula-title" hidden>
+<h2 id="formula-title">Formelrechner</h2>
+<div class="convert-grid"><label>Bereich<select id="formula-group"></select></label><label>Formel<select id="formula-type"></select></label><label>Gesucht<select id="formula-target"></select></label></div>
+<p class="convert-equation" id="formula-equation"></p><p class="graph-help" id="formula-context"></p>
+<div class="convert-grid" id="formula-fields"></div><output class="convert-result" id="formula-result" aria-live="polite"></output>
+</section></main>
+<footer><span>Umrechnung im Browser · Rechner4M3</span></footer></body></html>
