@@ -18,8 +18,22 @@ function findRoots(fn,min,max,{samples=720,limit=30}={}){
  for(let i=0;i<=samples&&points.length<limit;i++){
   const x=min+i*step,v=values[i];
   if(v===0 && (i===0||values[i-1]!==0) && (i===samples||values[i+1]!==0))add(x);
-  if(i===samples||!Number.isFinite(v)||!Number.isFinite(values[i+1]))continue;
-  const w=values[i+1],scale=Math.min(Math.abs(v),Math.abs(w));
+  if(i===samples)continue;
+  const w=values[i+1],finite=Number.isFinite(v),nextFinite=Number.isFinite(w);
+  if(finite!==nextFinite){
+   // Locate the nearest representable in-domain point without treating a limit at a hole as a zero.
+   const xNext=min+(i+1)*step;
+   let defined=finite?x:xNext,undefinedX=finite?xNext:x;
+   for(let j=0;j<64;j++){
+    const c=defined+(undefinedX-defined)/2;
+    if(c===defined||c===undefinedX)break;
+    if(Number.isFinite(fn(c)))defined=c;else undefinedX=c;
+   }
+   if(fn(defined)===0)add(defined);
+   continue;
+  }
+  if(!finite)continue;
+  const scale=Math.min(Math.abs(v),Math.abs(w));
   if(v!==0&&w!==0&&(v<0)!==(w<0)){
    let a=x,b=x+step,fa=v,valid=true;
    for(let j=0;j<42;j++){const c=(a+b)/2,fc=fn(c);if(!Number.isFinite(fc)){valid=false;break;}if(fc===0){a=b=c;break;}if((fc<0)===(fa<0)){a=c;fa=fc;}else b=c;}
@@ -28,9 +42,15 @@ function findRoots(fn,min,max,{samples=720,limit=30}={}){
   }
   if(i>0&&i<samples&&v!==0&&Number.isFinite(values[i-1])&&Math.abs(v)<=Math.abs(w)&&Math.abs(v)<Math.abs(values[i-1])&&(v<0)===(w<0)&&(v<0)===(values[i-1]<0)){
    let a=x-step,b=x+step;
-   for(let j=0;j<46;j++){const c=(2*a+b)/3,d=(a+2*b)/3;if(Math.abs(fn(c))<Math.abs(fn(d)))b=d;else a=c;}
-   const mid=(a+b)/2,delta=Math.abs(fn(mid));
-   if(Number.isFinite(delta)&&delta<Math.min(Math.abs(w),Math.abs(values[i-1]))*1e-8)add(mid);
+   // A tiny positive minimum is not evidence of contact. Require a zero at working precision.
+   for(let j=0;j<96;j++){
+    const c=a+(b-a)/3,d=b-(b-a)/3,fc=fn(c),fd=fn(d);
+    if(fc===0||fd===0){a=b=fc===0?c:d;break;}
+    if(c===a||d===b||c>=d)break;
+    if(Math.abs(fc)<Math.abs(fd))b=d;else a=c;
+   }
+   const zero=[a,a+(b-a)/2,b].find(p=>fn(p)===0);
+   if(zero!==undefined)add(zero);
   }
  }
  return {points:points.sort((a,b)=>a-b),constantZero:false};

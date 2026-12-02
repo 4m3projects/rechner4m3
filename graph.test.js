@@ -28,3 +28,15 @@ test("Polstellen, ungültige Bereiche und deckungsgleiche Kurven",()=>{
  assert.deepEqual(findRoots(x=>Math.sqrt(x+1),-3,3).points,[-1]);
  assert.equal(findRoots(()=>0,-2,2).constantZero,true);
 });
+test("Nullstellen an Definitionsgrenzen abseits des Abtastrasters",()=>{
+ const f=parseFunction("sqrt(x - 0,12345)").fn,g=parseFunction("g(x)=0").fn;
+ for(const [a,b] of [[-10,10],[-5.37,7.44],[.12,.13]]){
+  assert.deepEqual(findRoots(f,a,b).points,[.12345]);
+  assert.deepEqual(findRoots(x=>f(x)-g(x),a,b).points,[.12345]);
+  assert.deepEqual(findRoots(x=>Math.sqrt(.12345-x),a,b).points,[.12345]);
+ }
+ assert.deepEqual(findRoots(parseFunction("sqrt(x - 0,12345) + 1e-15").fn,-10,10).points,[]);
+ assert.deepEqual(findRoots(parseFunction("(x-0,12345)^2+1e-15").fn,-10,10).points,[]);
+ assert.deepEqual(findRoots(parseFunction("1/sqrt(x-0,12345)").fn,-10,10).points,[]);
+ assert.deepEqual(findRoots(parseFunction("(x-0,12345)/(sqrt(x-0,12345))").fn,-10,10).points,[]);
+});
