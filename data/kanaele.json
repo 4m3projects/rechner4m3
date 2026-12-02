@@ -49,5 +49,13 @@
     "source": "https://www.youtube.com/playlist?list=UUzHxh6RtktW5XfGGs8Ksedw&hl=de",
     "sourceLabel": "Öffentliche Uploadliste auf YouTube",
     "coverage": "18 Mathe-Lernvideos aus 19 öffentlich gelisteten Uploads (Stand 02.12.2026)"
+  },
+  {
+    "id": "UC05_iIGvXue0sR01JNpRHzw",
+    "name": "Mathe - simpleclub",
+    "handle": "simpleclub_mathe",
+    "source": "https://www.youtube.com/@simpleclub_mathe/videos",
+    "sourceLabel": "Öffentliche Videoübersicht",
+    "coverage": "Erste Auswahl: 26 öffentlich verfügbare Lernvideos (Stand 02.12.2026)"
   }
 ]
