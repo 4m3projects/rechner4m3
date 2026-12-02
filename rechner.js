@@ -131,9 +131,6 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
    try{window.localStorage.setItem(MODE_KEY,mode);}catch{}
   }
   science.hidden=mode!=="sci";
-  const crumb=document.querySelector("#current-view"),heading=document.querySelector("#calc-title");
-  if(crumb)crumb.textContent=mode==="sci"?"Wissenschaftsrechner":"Rechner";
-  if(heading)heading.textContent=mode==="sci"?"Wissenschaftsrechner":"Taschenrechner";
   modeLinks.forEach(link=>{
    if(link.dataset.calculatorMode===mode)link.setAttribute("aria-current","true");
    else link.removeAttribute("aria-current");
