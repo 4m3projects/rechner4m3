@@ -1,7 +1,7 @@
 "use strict";
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
-const {learningTools,learningChapters,learningPlayer,learningPath,relatedLearning}=require("./lernvideo.js");
+const {learningTools,learningChapters,learningPlayer,learningThumbnail,learningPath,relatedLearning}=require("./lernvideo.js");
 const notes=require("./data/lernnotizen.json");
 const {videos}=require("./data/themen.json");
 test("Werkzeuge werden fachlich passend und zentral verlinkt",()=>{
@@ -19,15 +19,20 @@ test("Kapitel haben prüfbare Startzeiten und Katalog-IDs",()=>{
 });
 test("Interne Links und Player verwenden nur gültige Video-IDs",()=>{
  assert.equal(learningPlayer("https://falsch.test"),"");
- assert.equal(learningPlayer("EwITpDN5W1w",107,true),"https://www.youtube-nocookie.com/embed/EwITpDN5W1w?start=107&autoplay=1&playsinline=1");
+ assert.equal(learningPlayer("EwITpDN5W1w",107),"https://www.youtube-nocookie.com/embed/EwITpDN5W1w?start=107&playsinline=1");
  assert.equal(learningPath("EwITpDN5W1w",107),"./lernvideo.html?v=EwITpDN5W1w&t=107");
 });
 
-test("Autostart ist stumm und bleibt auf Mobilgeräten im Player",()=>{
- const u=new URL(learningPlayer("EwITpDN5W1w",0,true,true));
- assert.equal(u.searchParams.get("autoplay"),"1");
- assert.equal(u.searchParams.get("mute"),"1");
+test("Player startet weder automatisch noch stumm und bleibt mobil eingebettet",()=>{
+ const u=new URL(learningPlayer("EwITpDN5W1w"));
+ assert.equal(u.searchParams.has("autoplay"),false);
+ assert.equal(u.searchParams.has("mute"),false);
  assert.equal(u.searchParams.get("playsinline"),"1");
+});
+test("Vorschaubild nutzt die Video-ID und benötigt YouTube-Freigabe",()=>{
+ assert.equal(learningThumbnail("Xse_M-OY9W0",false),"");
+ assert.equal(learningThumbnail("https://falsch.test",true),"");
+ assert.equal(learningThumbnail("Xse_M-OY9W0",true),"https://i.ytimg.com/vi/Xse_M-OY9W0/mqdefault.jpg");
 });
 
 test("Ähnliche Videos stammen aus passenden Katalogthemen und schließen das aktuelle Video aus",()=>{

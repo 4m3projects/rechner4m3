@@ -139,6 +139,8 @@ main{grid-template-rows:auto auto}
 
 .learning-main{max-width:65rem;margin-inline:auto}
 .learning-main h1{overflow-wrap:anywhere}
+#video-related-list .topic-directory-card{align-content:start}
+#video-related-list img{grid-column:1/-1;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:.35rem;background:var(--bg)}
 .learning-player:empty{display:none}
 .learning-player iframe{display:block;width:100%;height:auto;min-height:200px;aspect-ratio:16/9;border:0;border-radius:.65rem;background:var(--bg)}
 .learning-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.6rem 0 0}

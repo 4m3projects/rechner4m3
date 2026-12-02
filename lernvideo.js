@@ -37,14 +37,15 @@ function learningChapters(note){
   end=seconds;return true;
  });
 }
-function learningPlayer(id,seconds=0,play=false,muted=false){
+function learningPlayer(id,seconds=0){
  if(!LEARNING_ID.test(id))return "";
  const u=new URL("https://www.youtube-nocookie.com/embed/"+id);
  if(Number.isInteger(seconds)&&seconds>0)u.searchParams.set("start",String(seconds));
- if(play)u.searchParams.set("autoplay","1");
- if(muted)u.searchParams.set("mute","1");
  u.searchParams.set("playsinline","1");
  return u.href;
+}
+function learningThumbnail(id,enabled){
+ return enabled&&LEARNING_ID.test(id)?"https://i.ytimg.com/vi/"+id+"/mqdefault.jpg":"";
 }
 function learningPath(id,seconds=0){
  if(!LEARNING_ID.test(id))return "./themen.html";
@@ -52,7 +53,7 @@ function learningPath(id,seconds=0){
  if(Number.isInteger(seconds)&&seconds>0)p.set("t",String(seconds));
  return "./lernvideo.html?"+p;
 }
-if(typeof module!=="undefined")module.exports={learningTools,learningChapters,learningPlayer,learningPath,relatedLearning};
+if(typeof module!=="undefined")module.exports={learningTools,learningChapters,learningPlayer,learningThumbnail,learningPath,relatedLearning};
 if(typeof document!=="undefined"&&document.querySelector("#learning-root")){
  const $=s=>document.querySelector(s),el=(tag,value)=>Object.assign(document.createElement(tag),value?{textContent:value}:{});
  const params=new URLSearchParams(location.search),id=params.get("v")??"",status=$("#video-status");
@@ -82,20 +83,20 @@ if(typeof document!=="undefined"&&document.querySelector("#learning-root")){
   const select=Number(params.get("t"));if(chapters.some(([s])=>s===select))current=select;
   const toggle=$("#yt-thumbs"),frame=$("#video-frame"),enable=$("#video-enable"),external=$("#video-external");
   consent=toggle.getAttribute("aria-pressed")==="true";
-  function showPlayer(play=false,muted=false){
+  function showPlayer(){
    const u=new URL("https://www.youtube.com/watch");u.searchParams.set("v",id);
    if(current)u.searchParams.set("t",String(current)+"s");
    external.href=u.href;enable.hidden=consent;
-   $("#video-privacy").textContent=consent?"Beim Öffnen startet das Video ohne Ton. Ton und Wiedergabe kannst du direkt im Player steuern. Falls YouTube das Einbetten nicht erlaubt, nutze den YouTube-Link.":"Der Player wird von YouTube bereitgestellt und erst mit deiner Freigabe geladen. Die Freigabe gilt auch für Vorschaubilder.";
+   $("#video-privacy").textContent=consent?"Starte das Video mit der Play-Taste im Player. Falls YouTube das Einbetten nicht erlaubt, nutze den YouTube-Link.":"Der Player wird von YouTube bereitgestellt und erst mit deiner Freigabe geladen. Die Freigabe gilt auch für Vorschaubilder.";
    frame.replaceChildren();
    if(consent){
     const player=el("iframe");player.title="YouTube-Player: "+title;player.referrerPolicy="strict-origin-when-cross-origin";
-    player.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";player.allowFullscreen=true;
-    player.src=learningPlayer(id,current,play,muted);frame.append(player);
+    player.allow="encrypted-media; picture-in-picture; fullscreen";player.allowFullscreen=true;
+    player.src=learningPlayer(id,current);frame.append(player);
    }
    chapterList.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",String(Number(b.dataset.seconds)===current)));
   }
-  window.addEventListener("rechner4m3:thumbnails",e=>{consent=e.detail.enabled;showPlayer(consent,true);});
+  window.addEventListener("rechner4m3:thumbnails",e=>{consent=e.detail.enabled;showPlayer();showRelated();});
   enable.addEventListener("click",()=>toggle.click());
   if(chapters.length){
    const ol=el("ol");ol.className="learning-chapters";
@@ -104,7 +105,7 @@ if(typeof document!=="undefined"&&document.querySelector("#learning-root")){
     button.append(el("strong",clock(seconds)),document.createTextNode(" "+label));
     if(typeof detail==="string"&&detail)li.append(el("p",detail));
     button.addEventListener("click",()=>{
-     current=seconds;history.replaceState(null,"",learningPath(id,current));showPlayer(consent);
+     current=seconds;history.replaceState(null,"",learningPath(id,current));showPlayer();
      if(consent)frame.scrollIntoView({block:"start"});else enable.focus();
     });
     li.prepend(button);ol.append(li);
@@ -115,12 +116,24 @@ if(typeof document!=="undefined"&&document.querySelector("#learning-root")){
   for(const t of tools){const li=el("li");li.append(link(t.label,t.url));list.append(li);}
   $("#video-tools").hidden=!tools.length;
   const related=relatedLearning(row,rows.filter(r=>channels[r[0]])),relatedList=$("#video-related-list");
-  for(const other of related){
-   const a=link("",learningPath(other[1]));a.className="topic-directory-card";
-   a.append(el("strong",other[2]),el("small",channels[other[0]].name+" · "+other[4]));relatedList.append(a);
+  function showRelated(){
+   const fragment=document.createDocumentFragment();
+   for(const other of related){
+    const a=link("",learningPath(other[1]));a.className="topic-directory-card";
+    const src=learningThumbnail(other[1],consent);
+    if(src){
+     const img=el("img");img.alt="";img.width=320;img.height=180;
+     img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";
+     img.addEventListener("error",()=>img.remove(),{once:true});
+     img.src=src;a.append(img);
+    }
+    a.append(el("strong",other[2]),el("small",channels[other[0]].name+" · "+other[4]));fragment.append(a);
+   }
+   relatedList.replaceChildren(fragment);
   }
+  showRelated();
   $("#video-related").hidden=related.length===0;
-  status.hidden=true;$("#video-content").hidden=false;ready=true;showPlayer(consent,true);
+  status.hidden=true;$("#video-content").hidden=false;ready=true;showPlayer();
  }
  if(!LEARNING_ID.test(id)){status.textContent="Dieses Lernvideo gehört nicht zum Katalog.";}
  else Promise.all([
