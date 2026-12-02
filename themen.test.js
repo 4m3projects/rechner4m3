@@ -35,3 +35,19 @@ test("musstewissen Mathe: Archivstand deckt die 35 identifizierten Uploads ab",(
  assert.equal(archive.filter(r=>r[3]==="Kanalvorstellung").length,1);
  assert.ok(archive.some(r=>r[1]==="ba-uUUaDxSo"));
 });
+test("Teilen: Thema und Unterthema tief verlinkbar ohne Einstellungen",()=>{
+ const {topicPath,readTopicRoute}=require("./themen.js");
+ const u=new URL(topicPath("Funktionen","Lineare Funktionen"),"https://example.test/themen.html?kanal=0&q=privat");
+ assert.deepEqual(readTopicRoute(u.searchParams,videos),{area:"Funktionen",sub:"Lineare Funktionen",missing:false});
+ assert.ok(!u.searchParams.has("kanal"));assert.ok(!u.searchParams.has("q"));
+ assert.deepEqual(readTopicRoute(new URLSearchParams("thema=Funktionen&unterthema=Falsch"),videos),{area:"Funktionen",sub:"",missing:true});
+});
+test("Kanalauswahl nutzt stabile IDs, unterstützt mehrere und fällt bei veralteten IDs zurück",()=>{
+ const {channelPreference}=require("./themen.js"), IDs=[channels[0].id,channels[4].id];
+ const selected=channelPreference(JSON.stringify(IDs),[...channels].reverse());
+ assert.deepEqual([...selected],IDs);
+ assert.ok(videos.filter(v=>topicMatches(v,channels,{selectedIds:selected})).every(v=>[0,4].includes(v[0])));
+ assert.deepEqual([...channelPreference("[]",channels)],[]);
+ assert.equal(channelPreference('["veraltet"]',channels),null);
+ assert.equal(channelPreference(null,channels),null);
+});

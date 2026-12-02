@@ -38,3 +38,23 @@ main{grid-template-rows:auto auto}
 .topics-intro p{margin:.35rem 0}.topic-actions{display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap;margin:.65rem 0;color:var(--mint)}.topic-actions button,.topic-filters button,#topic-more{min-height:44px;padding:.3rem .6rem}.topic-channels summary{cursor:pointer;min-height:44px;padding:.55rem 0;color:var(--mint)}.topic-channels ul{padding-left:1.2rem;margin:.25rem 0}.topic-channels li{margin:.35rem 0}
 .topic-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));align-items:end;gap:.55rem}.topic-filters label{display:grid;gap:.18rem;font-size:.81rem;font-weight:650;color:var(--muted);min-width:0}.topic-filters input,.topic-filters select{display:block;width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:.5rem;padding:.4rem .55rem;background:var(--bg);color:var(--text);font:inherit;text-align:left}.topic-filters select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .topic-results h2{margin:.1rem 0;font-size:1.2rem}#topic-count{color:var(--muted);font-size:.86rem}.topic-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:.6rem}.topic-card{min-width:0;border:1px solid var(--line);border-radius:.7rem;overflow:hidden;background:#101b28}.topic-card>a{display:block;aspect-ratio:16/9;background:var(--bg)}.topic-card img{display:block;width:100%;height:auto}.topic-card-body{padding:.68rem;overflow-wrap:anywhere}.topic-card-body p{margin:.2rem 0}.topic-card h3{margin:.22rem 0;font-size:1rem}.topic-card h3 a{text-decoration:none}.topic-card h3 a:hover{text-decoration:underline}.topic-by,.topic-tag{font-size:.79rem;color:var(--mint)}.topic-summary{font-size:.86rem}.topic-basis{font-size:.73rem;color:var(--muted)}#topic-more{margin-top:.7rem}
+.topic-preferences{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));align-items:start}
+.topic-input-label{display:grid;gap:.22rem;font-size:.81rem;font-weight:650;color:var(--muted);min-width:0}
+.topic-input-label input{display:block;width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:.5rem;padding:.4rem .55rem;background:var(--bg);color:var(--text);font:inherit;text-align:left}
+.topic-channel-settings{min-width:0;margin-top:1.32rem;border:1px solid var(--line);border-radius:.5rem;background:var(--bg)}
+.topic-channel-settings summary{min-height:44px;padding:.62rem .7rem;cursor:pointer;color:var(--mint);font-size:.87rem;font-weight:700}
+.topic-channel-settings fieldset{margin:.25rem .65rem .45rem;border:0;padding:0;min-inline-size:0;display:flex;flex-wrap:wrap;gap:.3rem}
+.topic-channel-settings fieldset legend{font-size:.77rem;color:var(--muted);margin-bottom:.25rem}
+.topic-channel-settings .topic-channel-choice{display:flex;gap:.35rem;align-items:center;min-height:44px;padding:.25rem .48rem;border:1px solid var(--line);border-radius:.45rem;cursor:pointer;font-weight:600}
+.topic-channel-settings .topic-channel-choice:has(:checked){background:var(--op);color:var(--text)}
+.topic-channel-settings .topic-channel-choice input{width:1.05rem;height:1.05rem;min-height:0;margin:0;padding:0;accent-color:var(--mint)}
+.topic-channel-settings .topic-actions{margin:.45rem .65rem}
+.topic-directory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.5rem;margin-top:.55rem}
+.topic-directory-card{min-height:78px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:baseline;gap:.2rem .55rem;border:1px solid var(--line);background:#101b28;border-radius:.65rem;padding:.65rem;text-decoration:none}
+.topic-directory-card:is(:hover,:focus-visible){border-color:var(--mint);background:var(--op)}
+.topic-directory-card strong{min-width:0;overflow-wrap:anywhere}
+.topic-directory-card span{color:var(--mint);font-size:.75rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.topic-directory-card small{grid-column:1/-1;color:var(--muted);font-size:.73rem}
+#topic-empty-actions{display:flex;gap:.45rem .75rem;align-items:center;flex-wrap:wrap}
+#topic-empty-actions button{min-height:44px;padding:.32rem .6rem}
+@media(max-width:38rem){.topic-channel-settings{margin-top:0}}
