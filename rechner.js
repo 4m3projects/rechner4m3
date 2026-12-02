@@ -48,7 +48,20 @@ if(typeof document!=="undefined"&&typeof ResizeObserver==="function"){
 if(typeof document!=="undefined"&&document.querySelector("#calc")){
  const input=document.querySelector("#expression"),out=document.querySelector("#result"),form=document.querySelector("#calc");
  const standard=document.querySelector("#standard"),science=document.querySelector("#scientific");
- let degrees=true,ans=0,editAns=0,finished=false;
+ let degrees=true,ans=0,editAns=0,finished=false,carry=null;
+ const confirmedStatus=document.querySelector("#calc-confirm-status");
+ const operator=/^[+−×÷*/^%-]/;
+ function setFinished(value){
+  finished=value;form.dataset.confirmed=String(value);
+  if(confirmedStatus)confirmedStatus.textContent=value?"Ergebnis übernommen.":"";
+ }
+ function calculationFor(expression){
+  if(carry&&expression.startsWith(carry)){
+   const tail=expression.slice(carry.length);
+   if(!tail||operator.test(tail.trimStart()))return "ans"+tail;
+  }
+  carry=null;return expression;
+ }
  const list=document.querySelector("#history-list"),empty=document.querySelector("#history-empty");
  const HISTORY_KEY="rechner4m3.history.v1",HISTORY_MAX=50;
  const clearHistory=document.querySelector("#clear-history"),historyDialog=document.querySelector("#history-dialog");
@@ -77,8 +90,8 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   if(b){b.textContent=degrees?"DEG":"RAD";b.setAttribute("aria-label",degrees?"Winkeleinheit: Grad":"Winkeleinheit: Bogenmaß");}
  }
  function preview(){
-  if(!input.value.trim()){show("0");return;}
-  try{show(format(evaluate(input.value,{degrees,ans:editAns})));}
+  if(!input.value.trim()){carry=null;show("0");return;}
+  try{show(format(evaluate(calculationFor(input.value.trim()),{degrees,ans:editAns})));}
   catch{show("…");}
  }
  function renderHistory(){
@@ -89,7 +102,9 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
    expression.textContent=entry.expression;value.className="history-value";value.textContent="= "+format(entry.value);
    button.append(expression,value);li.append(button);list.append(li);
    button.addEventListener("click",()=>{
-    input.value=entry.expression;degrees=entry.degrees;editAns=entry.editAns;finished=false;
+    input.value=entry.expression;degrees=entry.degrees;editAns=entry.editAns;
+    const prefix=editAns<0?"("+format(editAns)+")":format(editAns);
+    carry=entry.carry===prefix?prefix:null;setFinished(false);
     updateAngle();preview();input.focus();input.setSelectionRange(input.value.length,input.value.length);
    });
   }
@@ -113,19 +128,25 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  function compute(){
   if(finished)return;
   try{
-   const expression=input.value.trim(), value=evaluate(expression,{degrees,ans:editAns});
-   history.unshift({expression,value,degrees,editAns});history=history.slice(0,HISTORY_MAX);
+   const expression=input.value.trim(), value=evaluate(calculationFor(expression),{degrees,ans:editAns});
+   history.unshift({expression,value,degrees,editAns,...(carry?{carry}:{})});history=history.slice(0,HISTORY_MAX);
    try{window.localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}catch{ /* Session history is still available. */ }
-   ans=value;show(format(value));finished=true;renderHistory();
+   ans=value;carry=null;editAns=value;
+   const formatted=format(value);input.value=formatted;input.setSelectionRange(formatted.length,formatted.length);
+   show(formatted);setFinished(true);renderHistory();
   }catch(e){show(e.message,true);}
  }
  function act(v,button){
   if(v==="result"){compute();return;}
-  if(v==="angle"){degrees=!degrees;finished=false;updateAngle();preview();return;}
-  if(v==="clear"){input.value="";editAns=ans;finished=false;preview();return;}
+  if(v==="angle"){degrees=!degrees;updateAngle();if(!finished)preview();return;}
+  if(v==="clear"){input.value="";editAns=ans;carry=null;setFinished(false);preview();return;}
   let a=input.selectionStart??input.value.length,b=input.selectionEnd??a;
-  if(finished&&v!=="delete"){editAns=ans;input.value=/^[+−×÷*/^%]/.test(v)?"ans":"";a=b=input.value.length;}
-  finished=false;
+  if(finished&&v!=="delete"){
+   editAns=ans;
+   carry=operator.test(v)?(ans<0?"("+format(ans)+")":format(ans)):null;
+   input.value=carry??"";a=b=input.value.length;
+  }
+  setFinished(false);
   if(v==="delete"){if(a===b&&a>0)a--;input.setRangeText("",a,b,"end");}
   else if(input.value.length-(b-a)+v.length<=160)input.setRangeText(v,a,b,"end");
   preview();
@@ -159,7 +180,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  setMode();
  if(typeof window.addEventListener==="function")window.addEventListener("hashchange",setMode);
  form.addEventListener("submit",e=>{e.preventDefault();compute();});
- input.addEventListener("input",()=>{finished=false;preview();});
+ input.addEventListener("input",()=>{setFinished(false);preview();});
  renderHistory();
  document.addEventListener("keydown",e=>{
   if(historyDialog?.open||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;

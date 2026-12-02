@@ -131,3 +131,8 @@ main{grid-template-rows:auto auto}
 
 .topic-selection-actions{display:inline-flex;flex-wrap:wrap;gap:.4rem}
 .topic-selection-actions [aria-disabled=true]{opacity:.55;cursor:default}
+
+.calc-confirm-mark{visibility:hidden;color:var(--mint)}
+#calc[data-confirmed=true] .calc-confirm-mark{visibility:visible}
+#calc[data-confirmed=true] #expression{color:var(--mint);outline:1px solid var(--mint);outline-offset:-1px}
+.calc-confirm-status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
