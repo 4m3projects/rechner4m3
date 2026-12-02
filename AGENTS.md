@@ -16,3 +16,5 @@
 - Auf Kanalseiten nach verifiziertem Veröffentlichungsdatum absteigend sortieren. `data/upload-dates.json` enthält nur aus YouTube-Atom-Feeds, offiziellen Watch-Angaben oder der YouTube Data API bestätigte ISO-Daten pro Video-ID. Keine Datumsableitung aus relativen Angaben; Videos mit fehlendem Datum weiter anzeigen, aber hinter datierten Videos und transparent kennzeichnen.
 
 - Bekannter bestätigter Ausfall: Lehrerschmidt, „Das Ziegenproblem“ (`_dOUrNaCq18`), am 02.12.2026 auf dem öffentlichen YouTube-Watch-Link nicht verfügbar (oEmbed 404). Die Autorenseite verlinkt weiterhin dieselbe ID. Nur bei erneut bestätigter öffentlicher Verfügbarkeit wieder in den Katalog aufnehmen.
+
+- In `data/nicht-verfuegbar.json` sind bestätigte Ausfälle dokumentiert. Eine erneute Aufnahme braucht einen neuen Nachweis der öffentlichen Verfügbarkeit. Keine Veröffentlichung aus bloßem Upload-Datum ableiten. Fehlt das bestätigte Veröffentlichungsdatum, bleibt die ID ohne Datum.

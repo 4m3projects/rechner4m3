@@ -244,7 +244,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   const title=$("#topic-result-title"),dateNote=$("#upload-date-note");
   title.textContent=activeChannel&&!searching&&!route.area&&!grade?"Neueste erfasste Videos":"Lernvideos";
   dateNote.hidden=!activeChannel||!found.some(v=>!dates[v[1]]);
-  if(!dateNote.hidden)dateNote.textContent=found.some(v=>dates[v[1]])?"Videos mit bestätigtem Upload-Datum zuerst. Weitere Videos ohne bestätigtes Datum folgen darunter.":"Für diese Auswahl ist noch kein Upload-Datum bestätigt.";
+  if(!dateNote.hidden)dateNote.textContent=found.some(v=>dates[v[1]])?"Videos mit bestätigtem Veröffentlichungsdatum stehen zuerst.":"Für diese Auswahl ist noch kein Veröffentlichungsdatum bestätigt.";
   counter.textContent=found.length ? "Zeige "+Math.min(visible,found.length)+" von "+found.length+(found.length===1?" Video":" Videos") : "Keine Videos für diese Auswahl gefunden.";
   emptyActions.replaceChildren();emptyActions.hidden=found.length>0;
   if(!found.length){
@@ -271,6 +271,8 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
    if(dates[id]){
     const time=el("time",new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(dates[id]+"T00:00:00Z")));
     time.dateTime=dates[id];by.append(document.createTextNode(" · "),time);
+   }else {
+    by.append(document.createTextNode(" · "),el("span","Datum nicht bestätigt","topic-basis"));
    }
    body.append(by,h,tag,el("p",audienceLabel(audienceFor([i,id,title,a,b,basis,summary])),"topic-audience"));
    if(summary)body.append(el("p",summary,"topic-summary"));
