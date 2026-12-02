@@ -37,6 +37,14 @@ function format(value){
  return numberFormat.format(value);
 }
 if(typeof module!=="undefined")module.exports={compile,evaluate,format};
+if(typeof document!=="undefined"&&typeof ResizeObserver==="function"){
+ const top=document.querySelector(".rechner-sticky");
+ if(top){
+  const keepScrollClear=()=>document.documentElement.style.setProperty("--rechner-sticky-height",Math.ceil(top.getBoundingClientRect().height)+"px");
+  keepScrollClear();
+  new ResizeObserver(keepScrollClear).observe(top);
+ }
+}
 if(typeof document!=="undefined"&&document.querySelector("#calc")){
  const input=document.querySelector("#expression"),out=document.querySelector("#result"),form=document.querySelector("#calc");
  const standard=document.querySelector("#standard"),science=document.querySelector("#scientific");
@@ -113,6 +121,8 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  function setMode(){
   const sciMode=typeof window.location!=="undefined"&&window.location.hash==="#wissenschaft";
   science.hidden=!sciMode;
+  const crumb=document.querySelector("#current-view");
+  if(crumb)crumb.textContent=sciMode?"Wissenschaftsrechner":"Rechner";
   modeLinks.forEach(link=>{
    if((link.dataset.calculatorMode==="sci")===sciMode)link.setAttribute("aria-current","page");
    else link.removeAttribute("aria-current");
