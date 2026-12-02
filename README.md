@@ -9,3 +9,7 @@ Ein responsiver Taschenrechner ohne Server, Bibliotheken oder Tracking.
 
 Start: `index.html` im Browser öffnen oder das Repository über GitHub Pages bereitstellen.
 Tests: `node --test rechner.test.js`.
+
+## Live-Vorschau und Verlauf
+
+Vollständige Rechnungen werden während der Eingabe angezeigt. Erst `=` oder Enter legt einen Verlaufseintrag an. Ein Klick auf einen Eintrag stellt die Rechnung samt Winkeleinheit und dem damaligen `Ans` wieder her. Die letzten 50 Einträge bleiben in diesem Browser, sofern der Browser lokalen Speicher zulässt.

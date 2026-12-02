@@ -35,7 +35,14 @@ if(typeof module!=="undefined")module.exports={evaluate,format};
 if(typeof document!=="undefined"){
  const input=document.querySelector("#expression"),out=document.querySelector("#result"),form=document.querySelector("#calc");
  const standard=document.querySelector("#standard"),science=document.querySelector("#scientific");
- let degrees=true,ans=0,finished=false;
+ let degrees=true,ans=0,editAns=0,finished=false;
+ const list=document.querySelector("#history-list"),empty=document.querySelector("#history-empty");
+ const HISTORY_KEY="rechner4m3.history.v1",HISTORY_MAX=50;
+ let history=[];
+ try{
+  const saved=JSON.parse(window.localStorage.getItem(HISTORY_KEY)||"[]");
+  if(Array.isArray(saved))history=saved.filter(x=>x&&typeof x.expression==="string"&&x.expression.trim()&&x.expression.length<=160&&Number.isFinite(x.value)&&typeof x.degrees==="boolean"&&Number.isFinite(x.editAns)).slice(0,HISTORY_MAX);
+ }catch{ /* The calculator works without storage. */ }
  const keys=[
  ["C","clear","Alles löschen","op"],["⌫","delete","Letztes Zeichen löschen","op"],["%","%","Prozent: geteilt durch 100","op"],["÷","÷","Geteilt","op"],
  ["7","7"],["8","8"],["9","9"],["×","×","Mal","op"],
@@ -44,17 +51,51 @@ if(typeof document!=="undefined"){
  ["0","0"],[",",",","Komma"],["=","result","Ergebnis","equals wide"]
  ];
  const sci=[["DEG","angle","Winkeleinheit: Grad","op"],["(","("],[")",")"],["xʸ","^","Potenz"],["√","sqrt(","Quadratwurzel"],["π","π","Pi"],["sin","sin(","Sinus"],["cos","cos(","Kosinus"],["tan","tan(","Tangens"],["log","log(","Zehnerlogarithmus"],["ln","ln(","Natürlicher Logarithmus"],["e","e","Eulersche Zahl"],["x²","^2","Quadrat"],["|x|","abs(","Betrag"],["Ans","ans","Letztes Ergebnis"]];
- function show(v,error=false){out.textContent=v;out.classList.toggle("error",error);}
- function compute(){try{ans=evaluate(input.value,{degrees,ans});show(format(ans));finished=true;}catch(e){show(e.message,true);finished=false;}}
+ function show(v,error=false){
+  if(out.textContent!==v)out.textContent=v;
+  out.classList.toggle("error",error);
+ }
+ function updateAngle(){
+  const b=science.querySelector('[data-key="angle"]');
+  if(b){b.textContent=degrees?"DEG":"RAD";b.setAttribute("aria-label",degrees?"Winkeleinheit: Grad":"Winkeleinheit: Bogenmaß");}
+ }
+ function preview(){
+  if(!input.value.trim()){show("0");return;}
+  try{show(format(evaluate(input.value,{degrees,ans:editAns})));}
+  catch{show("…");}
+ }
+ function renderHistory(){
+  list.replaceChildren();empty.hidden=history.length>0;
+  for(const entry of history){
+   const li=document.createElement("li"),button=document.createElement("button"),expression=document.createElement("span"),value=document.createElement("span");
+   button.type="button";button.className="history-entry";
+   expression.textContent=entry.expression;value.className="history-value";value.textContent="= "+format(entry.value);
+   button.append(expression,value);li.append(button);list.append(li);
+   button.addEventListener("click",()=>{
+    input.value=entry.expression;degrees=entry.degrees;editAns=entry.editAns;finished=false;
+    updateAngle();preview();input.focus();input.setSelectionRange(input.value.length,input.value.length);
+   });
+  }
+ }
+ function compute(){
+  if(finished)return;
+  try{
+   const expression=input.value.trim(), value=evaluate(expression,{degrees,ans:editAns});
+   history.unshift({expression,value,degrees,editAns});history=history.slice(0,HISTORY_MAX);
+   try{window.localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}catch{ /* Session history is still available. */ }
+   ans=value;show(format(value));finished=true;renderHistory();
+  }catch(e){show(e.message,true);}
+ }
  function act(v,button){
   if(v==="result"){compute();return;}
-  if(v==="angle"){degrees=!degrees;button.textContent=degrees?"DEG":"RAD";button.setAttribute("aria-label",degrees?"Winkeleinheit: Grad":"Winkeleinheit: Bogenmaß");return;}
-  if(v==="clear"){input.value="";finished=false;show("0");return;}
+  if(v==="angle"){degrees=!degrees;finished=false;updateAngle();preview();return;}
+  if(v==="clear"){input.value="";editAns=ans;finished=false;preview();return;}
   let a=input.selectionStart??input.value.length,b=input.selectionEnd??a;
-  if(finished&&v!=="delete"){input.value=/^[+−×÷*/^%]/.test(v)?"ans":"";a=b=input.value.length;}
+  if(finished&&v!=="delete"){editAns=ans;input.value=/^[+−×÷*/^%]/.test(v)?"ans":"";a=b=input.value.length;}
   finished=false;
   if(v==="delete"){if(a===b&&a>0)a--;input.setRangeText("",a,b,"end");}
   else if(input.value.length-(b-a)+v.length<=160)input.setRangeText(v,a,b,"end");
+  preview();
  }
  for(const [parent,defs] of [[standard,keys],[science,sci]])for(const [label,value,aria,cls] of defs){
    const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.key=value;if(aria)b.setAttribute("aria-label",aria);if(cls)b.className=cls;parent.append(b);
@@ -68,7 +109,8 @@ if(typeof document!=="undefined"){
    document.querySelectorAll("[data-mode]").forEach(k=>k.setAttribute("aria-pressed",String(k===b)));
  }));
  form.addEventListener("submit",e=>{e.preventDefault();compute();});
- input.addEventListener("input",()=>{finished=false;});
+ input.addEventListener("input",()=>{finished=false;preview();});
+ renderHistory();
  document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
   if(e.key==="Escape"){e.preventDefault();act("clear");return;}
