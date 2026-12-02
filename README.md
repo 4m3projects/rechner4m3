@@ -13,3 +13,9 @@ Tests: `node --test rechner.test.js`.
 ## Live-Vorschau und Verlauf
 
 Vollständige Rechnungen werden während der Eingabe angezeigt. Erst `=` oder Enter legt einen Verlaufseintrag an. Ein Klick auf einen Eintrag stellt die Rechnung samt Winkeleinheit und dem damaligen `Ans` wieder her. Die letzten 50 Einträge bleiben in diesem Browser, sofern der Browser lokalen Speicher zulässt.
+
+## Graph
+
+Im Reiter **Graph** bis zu acht reelle Funktionen eingeben, etwa `x^2`, `y = 2x + 3` oder `g(x) = sin(x)`. Kurven, Schnittpunkte und Nullstellen werden im sichtbaren Ausschnitt numerisch angenähert; dicht beieinanderliegende oder unstetige Stellen werden nicht symbolisch gelöst. Der Koordinatenausschnitt lässt sich per Ziehen, Mausrad, Tastatur oder Schaltflächen ändern. Funktionsliste und Winkeleinheit bleiben lokal im Browser. Das ist ein Funktionsplotter; Knoten und Kanten der mathematischen Graphentheorie sind eine andere Funktion.
+
+Tests: `node --test *.test.js`.

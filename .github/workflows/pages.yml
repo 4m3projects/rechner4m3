@@ -14,11 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Rechenfunktionen testen
-        run: node --test rechner.test.js
+        run: node --test *.test.js
       - name: Statische Website bereitstellen
         run: |
           mkdir -p dist
-          cp index.html style.css rechner.js dist/
+          cp index.html graph.html style.css rechner.js graph.js dist/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

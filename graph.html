@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Funktionsgraphen zeichnen, Nullstellen und Schnittpunkte finden."><title>Graph · Rechner4M3</title><link rel="stylesheet" href="./style.css"><script defer src="./rechner.js"></script><script defer src="./graph.js"></script></head>
+<body class="graph-page">
+<header><a class="brand" href="./">Rechner<span>4M3</span></a><nav aria-label="Hauptnavigation"><a href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a><a href="./#rechner">Rechner</a><a href="./#wissenschaft">Wissenschaftsrechner</a><a href="./graph.html" aria-current="page">Graph</a></nav></header>
+<main class="graph-main">
+<nav class="crumb" aria-label="Brotkrümelnavigation"><a href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a><span aria-hidden="true">›</span><a href="./">Rechner4M3</a><span aria-hidden="true">›</span><span aria-current="page">Graph</span></nav>
+<section class="graph-workbench" aria-labelledby="graph-title">
+<div class="graph-top"><div><p class="eyebrow">RECHNER4M3 · FUNKTIONEN</p><h1 id="graph-title">Graph</h1></div><div class="graph-actions"><button type="button" id="toggle-functions" aria-expanded="true" aria-controls="function-panel">Funktionen</button><button type="button" id="zoom-in" aria-label="Heranzoomen">+</button><button type="button" id="zoom-out" aria-label="Herauszoomen">−</button><button type="button" id="reset-view">Ansicht zurücksetzen</button></div></div>
+<div class="graph-grid">
+<aside id="function-panel" aria-label="Funktionen und Schnittpunkte">
+<div class="function-heading"><h2>Funktionen</h2><button type="button" id="angle-mode" aria-label="Winkeleinheit: Bogenmaß">RAD</button></div>
+<p class="graph-help" id="function-help">Zum Beispiel <code>x²</code>, <code>y = 2x + 1</code> oder <code>g(x) = sin(x)</code>.</p>
+<div id="function-list"></div>
+<button type="button" class="add-function" id="add-function">+ Funktion hinzufügen</button>
+<section class="point-panel" aria-labelledby="point-title"><h2 id="point-title">Schnittpunkte und Nullstellen</h2><p class="graph-help">Näherungswerte im angezeigten Bereich. Ein Tipp auf einen Punkt hebt ihn hervor.</p><div id="point-list"></div></section>
+</aside>
+<div class="graph-stage">
+<canvas id="graph-canvas" tabindex="0" aria-label="Koordinatensystem. Mit den Pfeiltasten verschieben, mit Plus und Minus zoomen, mit Pos1 zurücksetzen." aria-describedby="range-label">Das Koordinatensystem braucht Canvas. Die gefundenen Punkte stehen auch als Text in der Liste.</canvas>
+<p id="range-label" class="range-label"></p>
+</div>
+</div>
+</section>
+</main><footer><span>Rechnet lokal im Browser.</span><span>Rechner4M3</span></footer>
+</body></html>

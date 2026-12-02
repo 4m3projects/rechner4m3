@@ -1,0 +1,165 @@
+"use strict";
+const parser = typeof module === "undefined" ? compile : require("./rechner.js").compile;
+function parseFunction(text, fallback="f", degrees=false){
+ const left=text.match(/^\s*(?:([a-z][a-z0-9_]*)\s*\(\s*x\s*\)|(y))\s*=\s*/i);
+ const expr=left ? text.slice(left[0].length) : text;
+ if(/\bans\b/i.test(expr))throw Error("Verwende x anstelle von Ans.");
+ const formula=parser(expr,{variable:true});
+ return {name:left?.[1]||left?.[2]||fallback,expr,fn:x=>{
+  try{return formula({x,degrees});}catch{return NaN;}
+ }};
+}
+function findRoots(fn,min,max,{samples=720,limit=30}={}){
+ const step=(max-min)/samples,points=[];
+ if(!Number.isFinite(step)||step<=0)return {points,constantZero:false};
+ const values=Array.from({length:samples+1},(_,i)=>fn(min+i*step));
+ if(values.every(v=>Number.isFinite(v)&&v===0))return {points,constantZero:true};
+ const add=x=>{if(points.length<limit&&!points.some(p=>Math.abs(p-x)<step*1e-3))points.push(x);};
+ for(let i=0;i<=samples&&points.length<limit;i++){
+  const x=min+i*step,v=values[i];
+  if(v===0 && (i===0||values[i-1]!==0) && (i===samples||values[i+1]!==0))add(x);
+  if(i===samples||!Number.isFinite(v)||!Number.isFinite(values[i+1]))continue;
+  const w=values[i+1],scale=Math.min(Math.abs(v),Math.abs(w));
+  if(v!==0&&w!==0&&(v<0)!==(w<0)){
+   let a=x,b=x+step,fa=v,valid=true;
+   for(let j=0;j<42;j++){const c=(a+b)/2,fc=fn(c);if(!Number.isFinite(fc)){valid=false;break;}if(fc===0){a=b=c;break;}if((fc<0)===(fa<0)){a=c;fa=fc;}else b=c;}
+   const mid=(a+b)/2,delta=Math.abs(fn(mid));
+   if(valid&&Number.isFinite(delta)&&delta<scale*1e-3+1e-10)add(mid);
+  }
+  if(i>0&&i<samples&&v!==0&&Number.isFinite(values[i-1])&&Math.abs(v)<=Math.abs(w)&&Math.abs(v)<Math.abs(values[i-1])&&(v<0)===(w<0)&&(v<0)===(values[i-1]<0)){
+   let a=x-step,b=x+step;
+   for(let j=0;j<46;j++){const c=(2*a+b)/3,d=(a+2*b)/3;if(Math.abs(fn(c))<Math.abs(fn(d)))b=d;else a=c;}
+   const mid=(a+b)/2,delta=Math.abs(fn(mid));
+   if(Number.isFinite(delta)&&delta<Math.min(Math.abs(w),Math.abs(values[i-1]))*1e-8)add(mid);
+  }
+ }
+ return {points:points.sort((a,b)=>a-b),constantZero:false};
+}
+if(typeof module!=="undefined")module.exports={parseFunction,findRoots};
+if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
+ const $=s=>document.querySelector(s),el=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
+ const canvas=$("#graph-canvas"),ctx=canvas.getContext("2d"),panel=$("#function-panel"),list=$("#function-list"),points=$("#point-list"),add=$("#add-function"),angles=$("#angle-mode");
+ const colors=["#83eccf","#ffc37d","#aebeff","#ff9bb5","#e5e389","#9cdbff","#ddbaff","#ffb5a9"],names=["f","g","h","p","q","r","s","t"],key="rechner4m3.graph.v1";
+ let rows=["x^2","2x + 3"],degrees=false;
+ try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.rows)&&saved.rows.length&&saved.rows.length<=8&&saved.rows.every(v=>typeof v==="string"&&v.length<=160)){rows=saved.rows;degrees=saved.degrees===true;}}catch{}
+ let view={x:0,y:0,zoom:1},fns=[],marks=[],selected=null,drag=null,job,timer;
+ const graphFormat=new Intl.NumberFormat("de-DE",{maximumSignificantDigits:6,useGrouping:false});
+ const num=x=>Math.abs(x)<1e-7?"0":graphFormat.format(x);
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify({rows,degrees}));}catch{}};
+ function compileRows(){
+  fns=[];selected=null;
+  [...list.children].forEach((row,i)=>{
+   const error=row.querySelector(".row-error"),input=row.querySelector("input"),label=row.querySelector("label");
+   label.textContent=names[i]+"(x)";error.textContent="";input.removeAttribute("aria-invalid");
+   if(!rows[i].trim())return;
+   try{const f=parseFunction(rows[i],names[i],degrees);f.color=colors[i];label.textContent=f.name==="y"?"y · "+names[i]+"(x)":f.name+"(x)";f.name=f.name==="y"?names[i]:f.name;fns.push(f);}
+   catch(e){error.textContent=e.message;input.setAttribute("aria-invalid","true");}
+  });
+  angles.textContent=degrees?"DEG":"RAD";angles.setAttribute("aria-label",degrees?"Winkeleinheit: Grad":"Winkeleinheit: Bogenmaß");
+  refresh();
+ }
+ function renderRows(focus=-1){
+  list.replaceChildren();
+  rows.forEach((value,i)=>{
+   const row=el("div","function-row"),input=el("input"),label=el("label"),remove=el("button","row-remove"),error=el("p","row-error");
+   input.id="formula-"+i;label.htmlFor=input.id;error.id="formula-error-"+i;input.setAttribute("aria-describedby","function-help "+error.id);
+   input.maxLength=160;input.value=value;input.placeholder="z. B. x^2";input.autocomplete="off";input.spellcheck=false;input.style.setProperty("--curve",colors[i]);
+   remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Funktion "+(i+1)+" entfernen");remove.disabled=rows.length===1;
+   input.addEventListener("input",()=>{rows[i]=input.value;save();compileRows();});
+   remove.addEventListener("click",()=>{rows.splice(i,1);save();renderRows(Math.min(i,rows.length-1));});
+   row.append(label,input,remove,error);list.append(row);
+  });
+  add.disabled=rows.length>=8;
+  compileRows();
+  if(focus>=0)list.children[focus]?.querySelector("input").focus();
+ }
+ function geometry(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,scale=Math.max(1,Math.min(w,h))*view.zoom/20;
+  return {w,h,scale,minX:view.x-w/2/scale,maxX:view.x+w/2/scale,minY:view.y-h/2/scale,maxY:view.y+h/2/scale,sx:x=>w/2+(x-view.x)*scale,sy:y=>h/2-(y-view.y)*scale};
+ }
+ function draw(){
+  const {w,h,scale,minX,maxX,minY,maxY,sx,sy}=geometry();
+  if(w<1||h<1||!ctx)return;
+  const dpr=Math.min(devicePixelRatio||1,2),bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+  if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh;}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const desired=65/scale,power=10**Math.floor(Math.log10(desired)),step=power*[1,2,5,10].find(n=>n*power>=desired);
+  const line=(x,y,a,b,color,width=1)=>{ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
+  const axisX=Math.min(w-32,Math.max(4,sx(0))),axisY=Math.min(h-20,Math.max(4,sy(0)));
+  ctx.font="11px system-ui";ctx.fillStyle="#a9bed1";
+  for(let i=Math.ceil(minX/step);i*step<=maxX;i++){const x=i*step,j=sx(x);line(j,0,j,h,"#26394c");if(i)ctx.fillText(num(x),j+3,axisY+13);}
+  for(let i=Math.ceil(minY/step);i*step<=maxY;i++){const y=i*step,j=sy(y);line(0,j,w,j,"#26394c");if(i)ctx.fillText(num(y),axisX+3,j-4);}
+  if(minX<=0&&maxX>=0)line(sx(0),0,sx(0),h,"#8299af",1.3);
+  if(minY<=0&&maxY>=0)line(0,sy(0),w,sy(0),"#8299af",1.3);
+  ctx.fillStyle="#f0f7ff";ctx.fillText("x",w-16,axisY-6<10?axisY+13:axisY-6);ctx.fillText("y",axisX+6,13);
+  for(const f of fns){
+   ctx.beginPath();ctx.strokeStyle=f.color;ctx.lineWidth=2;let prev;
+   const samples=Math.min(1600,Math.max(320,Math.ceil(w)));
+   for(let i=0;i<=samples;i++){
+    const x=minX+(maxX-minX)*i/samples,y=sy(f.fn(x));if(!Number.isFinite(y)){prev=undefined;continue;}
+    const pixel=sx(x),clipped=Math.max(-h,Math.min(2*h,y));
+    if(prev&&!(Math.abs(y-prev.y)>h*.7&&Math.abs(sy(f.fn((x+prev.x)/2))-(y+prev.y)/2)>h*.25))ctx.lineTo(pixel,clipped);else ctx.moveTo(pixel,clipped);
+    prev={x,y};
+   }
+   ctx.stroke();
+  }
+  for(const m of marks){
+   if(m.x<minX||m.x>maxX||m.y<minY||m.y>maxY)continue;
+   ctx.beginPath();ctx.arc(sx(m.x),sy(m.y),m===selected?6:3.5,0,2*Math.PI);ctx.fillStyle=m===selected?"#fff":m.color;ctx.fill();ctx.strokeStyle="#0a1420";ctx.lineWidth=1.5;ctx.stroke();
+  }
+  $("#range-label").textContent="x: "+num(minX)+" bis "+num(maxX)+" · y: "+num(minY)+" bis "+num(maxY);
+ }
+ function computePoints(){
+  const {minX,maxX,minY,maxY}=geometry();marks=[];points.replaceChildren();let capped=false;
+  const point=(x,y,label,color,visibleOnly=false)=>{
+   if(!Number.isFinite(y)||(visibleOnly&&(y<minY||y>maxY)))return;
+   if(marks.length>=60){capped=true;return;}
+   marks.push({x,y,label,color});
+  };
+  const msg=text=>{const p=el("p","graph-help");p.textContent=text;points.append(p);};
+  for(let i=0;i<fns.length;i++){
+   const f=fns[i],r=findRoots(f.fn,minX,maxX,{limit:61});
+   if(minY<=0&&maxY>=0){
+    if(r.constantZero)msg(f.name+": liegt im untersuchten Ausschnitt auf der x-Achse.");
+    else r.points.forEach(x=>point(x,0,f.name+" · Nullstelle",f.color));
+   }
+   const y=f.fn(0);
+   if(minX<=0&&maxX>=0&&Math.abs(y)>1e-10)point(0,y,f.name+" · y-Achse",f.color,true);
+   for(let j=0;j<i;j++){
+    const g=fns[j],d=findRoots(x=>f.fn(x)-g.fn(x),minX,maxX,{limit:61});
+    if(d.constantZero)msg(g.name+" und "+f.name+": im untersuchten Ausschnitt numerisch deckungsgleich.");
+    else d.points.forEach(x=>point(x,f.fn(x),g.name+" ∩ "+f.name,f.color,true));
+   }
+  }
+  if(!marks.length&&!points.children.length)msg("Keine Punkte im Ausschnitt gefunden.");
+  if(!marks.includes(selected))selected=null;
+  for(const m of marks){
+   const b=el("button","point"),text=el("span"),value=el("span");b.type="button";b.setAttribute("aria-pressed","false");
+   text.textContent=m.label;value.textContent="("+num(m.x)+" | "+num(m.y)+")";b.append(text,value);points.append(b);
+   b.addEventListener("click",()=>{selected=m;points.querySelectorAll("button").forEach(k=>k.setAttribute("aria-pressed",String(k===b)));draw();});
+  }
+  if(capped)msg("Auf 60 Punkte begrenzt. Zoome für weitere Details hinein.");
+  draw();
+ }
+ function refresh(){cancelAnimationFrame(job);job=requestAnimationFrame(draw);clearTimeout(timer);timer=setTimeout(computePoints,120);}
+ function zoom(factor,px=canvas.clientWidth/2,py=canvas.clientHeight/2){
+  const before=geometry(),ratio=Math.max(.02,Math.min(300,view.zoom*factor))/view.zoom;
+  view.x+=(px-before.w/2)/before.scale*(1-1/ratio);view.y-=(py-before.h/2)/before.scale*(1-1/ratio);view.zoom*=ratio;refresh();
+ }
+ function reset(){view={x:0,y:0,zoom:1};refresh();}
+ $("#zoom-in").addEventListener("click",()=>zoom(1.35));$("#zoom-out").addEventListener("click",()=>zoom(1/1.35));$("#reset-view").addEventListener("click",reset);
+ $("#toggle-functions").addEventListener("click",e=>{panel.hidden=!panel.hidden;e.currentTarget.setAttribute("aria-expanded",String(!panel.hidden));refresh();});
+ angles.addEventListener("click",()=>{degrees=!degrees;save();compileRows();});
+ add.addEventListener("click",()=>{if(rows.length<8){rows.push("");save();renderRows(rows.length-1);}});
+ canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,e.offsetX,e.offsetY);},{passive:false});
+ canvas.addEventListener("pointerdown",e=>{if(!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const s=geometry().scale;view.x-=(e.clientX-drag.x)/s;view.y+=(e.clientY-drag.y)/s;drag.x=e.clientX;drag.y=e.clientY;refresh();});
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null;});
+ canvas.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  const n=45/geometry().scale;
+  switch(e.key){case "ArrowLeft":view.x-=n;break;case "ArrowRight":view.x+=n;break;case "ArrowDown":view.y-=n;break;case "ArrowUp":view.y+=n;break;case "+":case "=":zoom(1.35);break;case "-":zoom(1/1.35);break;case "Home":reset();break;default:return;}e.preventDefault();refresh();
+ });
+ new ResizeObserver(refresh).observe(canvas);
+ renderRows();
+}
