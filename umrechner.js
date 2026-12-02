@@ -57,23 +57,42 @@ const formulas={
  pressure:form("Druck, Kraft und Fläche","mechanik","Die Kraft wirkt senkrecht auf die Fläche.",
   {p:f("Druck","Pa",200),F:f("Kraft","N",100),A:f("Fläche","m²",.5)},
   {p:["p = F ÷ A",({F,A})=>divided(F,A)],F:["F = p × A",({p,A})=>p*A],A:["A = F ÷ p",({F,p})=>divided(F,p)]}),
- percent:form("Prozentrechnung","wirtschaft","Grundwert, Prozentwert oder Prozentsatz berechnen. Grund- und Prozentwert haben dieselbe Einheit.",
+ percent:form("Prozentrechnung","preise","Grundwert, Prozentwert oder Prozentsatz berechnen. Grund- und Prozentwert haben dieselbe Einheit.",
   {W:f("Prozentwert","",20,-Infinity),G:f("Grundwert","",100,-Infinity),p:f("Prozentsatz","%",20,-Infinity)},
   {W:["W = G × p ÷ 100",({G,p})=>G*p/100],G:["G = 100 × W ÷ p",({W,p})=>divided(100*W,p)],p:["p = 100 × W ÷ G",({W,G})=>divided(100*W,G)]}),
- markup:form("Netto und Brutto mit Aufschlag","wirtschaft","Der Prozentsatz ist frei wählbar, zum Beispiel für Mehrwertsteuer oder Aufschläge. Keine Steuersatz-Empfehlung.",
+ markup:form("Netto und Brutto mit Aufschlag","preise","Der Prozentsatz ist frei wählbar, zum Beispiel für Mehrwertsteuer oder Aufschläge. Keine Steuersatz-Empfehlung.",
   {B:f("Bruttobetrag","€",120),N:f("Nettobetrag","€",100),p:f("Aufschlag","%",20)},
   {B:["Brutto = Netto × (1 + p ÷ 100)",({N,p})=>N*(1+p/100)],N:["Netto = Brutto ÷ (1 + p ÷ 100)",({B,p})=>B/(1+p/100)],p:["p = (Brutto ÷ Netto − 1) × 100",({B,N})=>(divided(B,N)-1)*100]}),
- discount:form("Rabatt","wirtschaft","Ein einmaliger prozentualer Preisnachlass, ohne weitere Gebühren.",
+ discount:form("Rabatt","preise","Ein einmaliger prozentualer Preisnachlass, ohne weitere Gebühren.",
   {N:f("Preis nach Rabatt","€",80),A:f("Ursprungspreis","€",100),p:{...f("Rabatt","%",20),max:100}},
   {N:["Endpreis = Ursprungspreis × (1 − p ÷ 100)",({A,p})=>A*(1-p/100)],A:["Ursprungspreis = Endpreis ÷ (1 − p ÷ 100)",({N,p})=>divided(N,1-p/100)],p:["p = (1 − Endpreis ÷ Ursprungspreis) × 100",({N,A})=>(1-divided(N,A))*100]}),
- interest:form("Einfache Zinsen","wirtschaft","Gleichbleibender Jahreszins ohne Zinseszins, Kosten oder Steuern. Dezimaljahre sind möglich.",
+ interest:form("Einfache Zinsen","zinsen","Gleichbleibender Jahreszins ohne Zinseszins, Kosten oder Steuern. Dezimaljahre sind möglich.",
   {Z:f("Zinsen","€",150,-Infinity),K:f("Startkapital","€",1000),p:f("Jahreszins","%",3,-100),n:f("Laufzeit","Jahre",5)},
   {Z:["Z = K × p ÷ 100 × n",({K,p,n})=>K*p/100*n],K:["K = 100 × Z ÷ (p × n)",({Z,p,n})=>divided(100*Z,p*n)],p:["p = 100 × Z ÷ (K × n)",({Z,K,n})=>divided(100*Z,K*n)],n:["n = 100 × Z ÷ (K × p)",({Z,K,p})=>divided(100*Z,K*p)]}),
- compound:form("Zinseszins","wirtschaft","Konstanter Jahreszins, jährliche Verzinsung, volle Jahre, keine zusätzlichen Einzahlungen, Kosten oder Steuern.",
+ compound:form("Zinseszins","zinsen","Konstanter Jahreszins, jährliche Verzinsung, volle Jahre, keine zusätzlichen Einzahlungen, Kosten oder Steuern.",
   {E:f("Endkapital","€",1159.2740743),K:f("Startkapital","€",1000),p:{...f("Jahreszins","%",3,-100),strictMin:true},n:{...f("Laufzeit","Jahre",5),integer:true}},
   {E:["Endkapital = Startkapital × (1 + p ÷ 100)ⁿ",({K,p,n})=>K*(1+p/100)**n],K:["Startkapital = Endkapital ÷ (1 + p ÷ 100)ⁿ",({E,p,n})=>divided(E,(1+p/100)**n)],p:["p = ((Endkapital ÷ Startkapital)^(1 ÷ n) − 1) × 100",({E,K,n})=>(divided(E,K)**divided(1,n)-1)*100]})
 };
-const formulaGroups=[["algebra","Mathematik · Algebra"],["figuren","Mathematik · Geometrie: Flächen"],["koerper","Mathematik · Geometrie: Körper"],["elektrik","Physik · Elektrik"],["mechanik","Physik · Mechanik"],["wirtschaft","Wirtschaft"]];
+const formulaSections={
+ mathe:[["algebra","Algebra"],["figuren","Geometrie: Flächen"],["koerper","Geometrie: Körper"]],
+ physik:[["elektrik","Elektrotechnik"],["mechanik","Mechanik"]],
+ wirtschaft:[["preise","Prozent und Preise"],["zinsen","Zinsen und Kapital"]]
+};
+const converterViews={
+ einheiten:["units-view","Einheiten"],waehrungen:["currency-view","Währungen"],
+ mathe:["formula-view","Mathe"],physik:["formula-view","Physik"],wirtschaft:["formula-view","Wirtschaft"],
+ informatik:["informatics-view","Informatik"]
+};
+function formulaGroup(id){
+ if(id==="pq")return "algebra";
+ if(id==="resistors")return "elektrik";
+ return Object.hasOwn(formulas,id)?formulas[id].group:null;
+}
+function formulaRoute(area,id,group){
+ const normalizedGroup=group==="wirtschaft"?"preise":group;
+ if(area!=="formeln")return Object.hasOwn(converterViews,area)?area:"einheiten";
+ return Object.keys(formulaSections).find(k=>formulaSections[k].some(([name])=>name===(formulaGroup(id)??normalizedGroup)))??"physik";
+}
 const size=(name,unit,example)=>({...f(name,unit,example),strictMin:true});
 const side=(name,example)=>size(name,"cm",example), area=(example)=>size("Flächeninhalt","cm²",example), volume=(example)=>size("Volumen","cm³",example);
 function leg(h,other){
@@ -156,12 +175,14 @@ function solve(id,target,inputs){
 }
 const converterScientific=new Intl.NumberFormat("de-DE",{notation:"scientific",maximumSignificantDigits:12});
 function displayNum(x){const a=Math.abs(x);return (a&&(a<1e-8||a>=1e12)?converterScientific:converterNumber).format(Object.is(x,-0)?0:x);}
-if(typeof module!=="undefined")module.exports={unitGroups,formulas,unitConvert,readAmount,solve,exchange,solvePQ,readInteger,logicTable,totalResistance,formulaVideoIds};
+if(typeof module!=="undefined")module.exports={unitGroups,formulas,unitConvert,readAmount,solve,exchange,solvePQ,readInteger,logicTable,totalResistance,formulaVideoIds,formulaRoute};
 if(typeof document!=="undefined"&&document.querySelector("#converter")){
  const $=s=>document.querySelector(s),params=new URLSearchParams(location.search);
- const views={einheiten:["units-view","Einheiten"],waehrungen:["currency-view","Währungen"],formeln:["formula-view","Formeln"],informatik:["informatics-view","Informatik"]};
- const here=Object.hasOwn(views,params.get("bereich"))?params.get("bereich"):"einheiten";
- for(const [id,label] of Object.values(views))$("#"+id).hidden=label!==views[here][1];
+ const views=converterViews;
+ const here=formulaRoute(params.get("bereich"),params.get("formel"),params.get("gruppe"));
+ const subject=Object.hasOwn(formulaSections,here);
+ for(const id of new Set(Object.values(views).map(([id])=>id)))$("#"+id).hidden=id!==views[here][0];
+ if(subject)$("#formula-title").textContent=views[here][1];
  document.querySelectorAll("[data-convert-view]").forEach(a=>{if(a.dataset.convertView===here)a.setAttribute("aria-current","page");});
  $("#converter-crumb").textContent="Umrechner: "+views[here][1];
  const options=(select,items,val)=>{select.replaceChildren(...items.map(([id,text])=>new Option(text,id)));if(items.some(([k])=>k===val))select.value=val;};
@@ -252,13 +273,13 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
   add.addEventListener("click",()=>{if(parts.length<6){parts.push({value:"100"});controls(parts.length-1);}});
   return controls;
  }
- if(here==="formeln"){
+ if(subject){
   const group=$("#formula-group"),type=$("#formula-type"),target=$("#formula-target"),fields=$("#formula-fields"),
    result=$("#formula-result"),context=$("#formula-context"),eq=$("#formula-equation"),session=new Map(),
    steps=$("#formula-steps"),videos=$("#formula-videos"),videoList=$("#formula-video-list"),illustration=$("#formula-illustration");
-  const requested=params.get("formel"), mathDefault=params.get("gruppe");
-  const groupFor=id=>id==="pq"?"algebra":id==="resistors"?"elektrik":Object.hasOwn(formulas,id)?formulas[id].group:null;
-  options(group,formulaGroups,groupFor(requested)??(formulaGroups.some(([id])=>id===mathDefault)?mathDefault:"elektrik"));
+  const requested=params.get("formel"), requestedGroup=params.get("gruppe")==="wirtschaft"?"preise":params.get("gruppe"),
+   groups=formulaSections[here];
+  options(group,groups,formulaGroup(requested)??requestedGroup);
   const fieldLabel=(fo,id)=>fo.fields[id].label+(fo.fields[id].unit?" ("+fo.fields[id].unit+")":"");
   let thumbs=$("#yt-thumbs").getAttribute("aria-pressed")==="true",catalogPromise;
   const getData=path=>fetch("./data/"+path+".json").then(r=>{if(!r.ok)throw Error();return r.json();});
@@ -341,13 +362,13 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
    else target.replaceChildren();
    renderFields();
   }
-  function chooseGroup(wanted){
+  function chooseGroup(wanted,wantedTarget){
    const items=Object.entries(formulas).filter(([,fo])=>fo.group===group.value).map(([id,fo])=>[id,fo.name]);
    if(group.value==="algebra")items.push(["pq","p-q-Formel"]);
    if(group.value==="elektrik")items.push(["resistors","Widerstände: Reihe und parallel"]);
-   options(type,items,wanted);$("#fermat-note").hidden=group.value!=="algebra";chooseFormula(params.get("gesucht"));
+   options(type,items,wanted);$("#fermat-note").hidden=group.value!=="algebra";chooseFormula(wantedTarget);
   }
-  group.addEventListener("change",()=>chooseGroup());type.addEventListener("change",()=>chooseFormula());target.addEventListener("change",renderFields);chooseGroup(requested);
+  group.addEventListener("change",()=>chooseGroup());type.addEventListener("change",()=>chooseFormula());target.addEventListener("change",renderFields);chooseGroup(requested,params.get("gesucht"));
  }
  if(here==="informatik"){
   const it=params.get("werkzeug")==="logik"?"logik":"zahlensysteme";
@@ -383,7 +404,7 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
  }
  window.addEventListener("rechner4m3:share",e=>{
   const url=new URL(e.detail.url);url.searchParams.set("bereich",here);
-  if(here==="formeln"){url.searchParams.set("formel",$("#formula-type").value);const target=$("#formula-target").value;if(target)url.searchParams.set("gesucht",target);else url.searchParams.delete("gesucht");}
+  if(subject){url.searchParams.delete("gruppe");url.searchParams.set("formel",$("#formula-type").value);const target=$("#formula-target").value;if(target)url.searchParams.set("gesucht",target);else url.searchParams.delete("gesucht");}
   if(here==="informatik")url.searchParams.set("werkzeug",$("#logic-tool").hidden?"zahlensysteme":"logik");
   e.detail.url=url.href;e.detail.title=views[here][1]+" · Rechner4M3";
  });

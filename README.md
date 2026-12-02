@@ -38,7 +38,7 @@ Der Kopfbereich steuert die YouTube-Vorschaubilder zentral. Das Teilen-Symbol ve
 
 - **Einheiten:** Länge, Fläche, Volumen, Masse, Zeit, Geschwindigkeit, Temperatur, Energie, Leistung, Druck und Winkel.
 - **Währungen:** amtliche EZB-Referenzkurse mit Datum. Keine Transaktionskurse oder Gebühren. GitHub Pages versucht an Werktagen einen neuen Abruf; bei einem Ausfall bleibt der neueste verifizierte Stand verfügbar. Nach sieben Tagen erscheint ein Hinweis.
-- **Formeln:** Algebra (p-q-Formel mit Rechenschritten), Geometrie (Flächen, Pythagoras und Körper), Elektrik, Mechanik und Wirtschaft. „Gesucht“ bestimmt bei umstellbaren Formeln, welche anderen Werte eingegeben werden. Lernvideos kommen aus dem Themenkatalog; YouTube-Vorschaubilder sind optional.
+- **Mathe, Physik und Wirtschaft:** Eigene Bereiche mit Unterkategorien. Mathe enthält Algebra und Geometrie, Physik enthält Elektrotechnik und Mechanik, Wirtschaft enthält Prozent und Preise sowie Zinsen und Kapital. „Gesucht“ bestimmt bei umstellbaren Formeln, welche anderen Werte eingegeben werden. Lernvideos kommen aus dem Themenkatalog; YouTube-Vorschaubilder sind optional.
 - **Elektrik:** Interaktive Reihenschaltung und Parallelschaltung für zwei bis sechs ideale Widerstände. Das Schaltbild und der Gesamtwiderstand reagieren direkt auf Änderungen.
 - **Informatik:** Exakte Ganzzahl-Umrechnung zwischen Binär, Oktal, Dezimal und Hexadezimal, sowie aussagenlogische Verknüpfungen mit Wahrheitstabellen.
 

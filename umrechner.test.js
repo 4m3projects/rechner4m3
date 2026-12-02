@@ -93,3 +93,17 @@ test("Formel-Videoverweise verwenden gültige, eindeutige IDs",()=>{
   assert.ok(ids.every(id=>/^[\w-]{11}$/.test(id)));
  }
 });
+
+test("Alte Formellinks öffnen das passende Fach, neue Fachlinks behalten ihre Auswahl",()=>{
+ const {formulaRoute}=require("./umrechner");
+ assert.equal(formulaRoute("formeln","pq"),"mathe");
+ assert.equal(formulaRoute("formeln","circleArea"),"mathe");
+ assert.equal(formulaRoute("formeln","resistors"),"physik");
+ assert.equal(formulaRoute("formeln","compound"),"wirtschaft");
+ assert.equal(formulaRoute("formeln",null,"wirtschaft"),"wirtschaft");
+ assert.equal(formulaRoute("formeln",null,"koerper"),"mathe");
+ assert.equal(formulaRoute("formeln"),"physik");
+ assert.equal(formulaRoute("wirtschaft","pq"),"wirtschaft");
+ assert.equal(formulaRoute("informatik"),"informatik");
+ assert.equal(formulaRoute("unbekannt"),"einheiten");
+});
