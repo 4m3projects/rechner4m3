@@ -41,3 +41,5 @@ Der Kopfbereich steuert die YouTube-Vorschaubilder zentral. Das Teilen-Symbol ve
 - **Formeln:** Elektrik (Ohm, Leistung), Mechanik (Geschwindigkeit, Kraft, Arbeit, Dichte und Druck) und Rechenmodelle aus der Wirtschaft (Prozent, Netto/Brutto mit frei gewähltem Satz, Rabatt, einfache Zinsen, Zinseszins). „Gesucht“ bestimmt, welche anderen Werte eingegeben werden.
 
 Unter **Rechner** kann zwischen Standard und Wissenschaft gewechselt werden. Der Browser merkt sich den zuletzt gewählten Modus; direkte Links mit `#rechner` und `#wissenschaft` bleiben gültig.
+
+Kanalnamen öffnen interne, durchsuchbare Kanalseiten. Das freigegebene Angebot ist nach bestätigtem YouTube-Upload-Datum sortiert; noch undatierte Videodatensätze stehen danach. Ein direkter Kanalfilter ändert keine gespeicherten Favoriten.

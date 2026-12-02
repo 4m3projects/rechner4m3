@@ -11,8 +11,10 @@
 <p class="graph-help">Vorschaubilder werden nur mit deiner Freigabe von YouTube geladen. Videotitel führen zu YouTube, es startet nichts automatisch.</p>
 <details class="topic-channels"><summary>Freigegebene Kanäle und Erfassungsstand</summary><ul id="topic-channels"></ul></details>
 </section>
+<nav id="topic-channel-directory" class="topic-results" aria-labelledby="topic-channel-title" hidden><h2 id="topic-channel-title">Lernkanäle</h2><div id="topic-channel-links" class="topic-directory-grid"></div></nav>
 <section class="topic-filters topic-preferences" aria-label="Lernvideos suchen und Kanäle auswählen">
 <label class="topic-input-label"><span id="topic-search-label">Alle Lernvideos durchsuchen</span><input type="search" id="topic-search" placeholder="z. B. Parabel, Brüche oder Sinus"></label>
+<p id="topic-channel-scope" class="topic-channel-scope" hidden></p>
 <details id="topic-channel-settings" class="topic-channel-settings">
 <summary id="topic-channel-summary">Kanäle auswählen</summary>
 <fieldset id="topic-channel-options"><legend>Kanäle für Suche und Themen</legend></fieldset>
@@ -27,7 +29,7 @@
 <details class="topic-grade-sources"><summary>Wie wird eingeordnet?</summary><p class="graph-help">Eine Klasse im Videotitel hat Vorrang. Sonst nutzen wir bei klaren Themen Richtwerte aus dem <a href="https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/1_2/mathematik" target="_blank" rel="noopener noreferrer">Grundschullehrplan (Bayern)</a> und aus den NRW-Kernlehrplänen für <a href="https://www.schulentwicklung.nrw.de/lehrplaene/lehrplan/45/rs_mathematik.pdf#page=33" target="_blank" rel="noopener noreferrer">Sekundarstufe I</a> und <a href="https://www.schulentwicklung.nrw.de/lehrplaene/upload/klp_SII/m/KLP_GOSt_Mathematik.pdf#page=25" target="_blank" rel="noopener noreferrer">Oberstufe</a>. Uneindeutige Videos bleiben ohne Zuordnung.</p></details>
 </section>
 <nav id="topic-directory" class="topic-results" aria-labelledby="topic-directory-title" hidden><h2 id="topic-directory-title">Themen entdecken</h2><div id="topic-links" class="topic-directory-grid"></div></nav>
-<section id="topic-results" class="topic-results" aria-labelledby="topic-result-title"><h2 id="topic-result-title">Lernvideos</h2><p id="topic-count" role="status">Die Liste wird geladen …</p><p id="topic-empty-actions" hidden></p><div id="topic-videos" class="topic-cards"></div><button type="button" id="topic-more" hidden>Weitere Videos anzeigen</button>
+<section id="topic-results" class="topic-results" aria-labelledby="topic-result-title"><h2 id="topic-result-title">Lernvideos</h2><p id="upload-date-note" class="graph-help" hidden></p><p id="topic-count" role="status">Die Liste wird geladen …</p><p id="topic-empty-actions" hidden></p><div id="topic-videos" class="topic-cards"></div><button type="button" id="topic-more" hidden>Weitere Videos anzeigen</button>
 <noscript><p>Für die Filter brauchst du JavaScript. <a href="./data/themen.json">Videoliste als Datendatei</a>.</p></noscript></section>
 </main><footer><span>Unabhängige Lernsammlung · Rechner4M3</span><a href="https://github.com/4m3projects/rechner4m3">Projekt auf GitHub</a></footer>
 </body></html>

@@ -25,7 +25,7 @@ jobs:
           mkdir -p dist
           cp index.html graph.html themen.html umrechner.html style.css rechner.js graph.js themen.js umrechner.js dist/
           mkdir -p dist/data
-          cp data/kanaele.json data/themen.json dist/data/
+          cp data/kanaele.json data/themen.json data/upload-dates.json dist/data/
           node scripts/refresh-rates.mjs dist/data/kurse.json
       - uses: actions/upload-pages-artifact@v3
         with:

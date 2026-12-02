@@ -88,3 +88,5 @@ main{grid-template-rows:auto auto}
 .convert-equation{display:inline-block;background:var(--op);color:var(--mint);padding:.38rem .63rem;border-radius:.4rem;font-variant-numeric:tabular-nums;font-weight:750}
 .rechner-header .rechner-tools-group{grid-area:tools;display:flex;align-items:center;justify-content:end;gap:.22rem}
 @media(max-width:23rem){.rechner-header .rechner-tools-group{gap:.15rem}}
+.topic-channel-scope{align-self:end;margin:.25rem 0 0;padding:.6rem .65rem;background:var(--bg);border:1px solid var(--line);border-radius:.5rem;display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap;font-size:.86rem}
+.topic-channel-scope a,.topic-by a{color:var(--mint)}.topic-by time{color:var(--muted)}

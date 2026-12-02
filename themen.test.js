@@ -71,3 +71,17 @@ test("Klassen-, Kanal- und Textfilter greifen zusammen",()=>{
  const results=videos.filter(row=>topicMatches(row,channels,{search:"zahlenmauer",grade:"1",selectedIds:new Set([id])}));
  assert.deepEqual(results.map(r=>r[1]),["RXAUHcB0b6A"]);
 });
+test("Kanalseiten sind stabil und sortieren nur nach verifizierten Upload-Daten",()=>{
+ const {topicPath,channelFor,newestFirst}=require("./themen.js");
+ const dates=require("./data/upload-dates.json");
+ const list=videos.filter(v=>v[0]===1);
+ assert.equal(channelFor("Lehrerschmidt",channels).id,channels[1].id);
+ assert.equal(channelFor("1",channels).id,channels[1].id);
+ assert.equal(channelFor("unbekannt",channels),null);
+ assert.ok(topicPath("Funktionen","Lineare Funktionen","9","lehrerschmidt").includes("kanal=lehrerschmidt"));
+ for(let i=0;i<channels.length;i++)assert.ok(videos.some(v=>v[0]===i&&dates[v[1]]));
+ const sorted=newestFirst(list,dates);
+ assert.ok(dates[sorted[0][1]]);
+ assert.ok(sorted.every((v,i)=>!i||(dates[sorted[i-1][1]]??"")>=(dates[v[1]]??"")));
+ assert.equal(sorted.length,list.length);
+});
