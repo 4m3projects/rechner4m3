@@ -19,3 +19,5 @@ Vollständige Rechnungen werden während der Eingabe angezeigt. Erst `=` oder En
 Im Reiter **Graph** bis zu acht reelle Funktionen eingeben, etwa `x^2`, `y = 2x + 3` oder `g(x) = sin(x)`. Kurven, Schnittpunkte und Nullstellen werden im sichtbaren Ausschnitt numerisch angenähert; dicht beieinanderliegende oder unstetige Stellen werden nicht symbolisch gelöst. Der Koordinatenausschnitt lässt sich per Ziehen, Mausrad, Tastatur oder Schaltflächen ändern. Funktionsliste und Winkeleinheit bleiben lokal im Browser. Das ist ein Funktionsplotter; Knoten und Kanten der mathematischen Graphentheorie sind eine andere Funktion.
 
 Tests: `node --test *.test.js`.
+
+Klick oder Tipp auf ein Funktionsfeld öffnet die Mathe-Tastatur darunter. Auf dem Handy kann man bei Bedarf zur normalen Tastatur wechseln. **Funktionen teilen** kopiert einen Link für die gesamte Funktionsliste samt Winkeleinheit. Geteilte Funktionen werden aus dem URL-Fragment geladen und überschreiben keine lokal gespeicherte Liste.

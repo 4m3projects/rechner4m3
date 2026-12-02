@@ -55,17 +55,142 @@ function findRoots(fn,min,max,{samples=720,limit=30}={}){
  }
  return {points:points.sort((a,b)=>a-b),constantZero:false};
 }
-if(typeof module!=="undefined")module.exports={parseFunction,findRoots};
+const GRAPH_MAX_ROWS=8, FORMULA_MAX=160;
+function graphState(data){
+ return data&&Array.isArray(data.rows)&&data.rows.length>0&&data.rows.length<=GRAPH_MAX_ROWS&&data.rows.every(v=>typeof v==="string"&&v.length<=FORMULA_MAX)&&typeof data.degrees==="boolean"
+  ? {rows:[...data.rows],degrees:data.degrees} : null;
+}
+function sharedGraph(hash){
+ if(typeof hash!=="string"||hash.length>16000)return null;
+ try{const data=new URLSearchParams(hash.replace(/^#/,"")).get("funktionen");return data===null?null:graphState(JSON.parse(data));}catch{return null;}
+}
+function graphLink(url,rows,degrees){
+ const u=new URL(url);
+ u.search="";
+ u.hash=new URLSearchParams({funktionen:JSON.stringify({rows,degrees})}).toString();
+ return u.href;
+}
+function keyEdit(value,start,end,key,arg){
+ const result=(text,caret)=>({value:text,start:caret,end:caret});
+ if(key==="left"||key==="right"){const p=start===end?Math.max(0,Math.min(value.length,start+(key==="left"?-1:1))):key==="left"?start:end;return result(value,p);}
+ if(key==="clear")return result("",0);
+ let insert=arg??"",offset=insert.length;
+ if(key==="back"){
+  if(start===end){
+   if(!start)return result(value,0);
+   start--;
+  }
+ }else if(key==="wrap"){
+  const selection=value.slice(start,end);
+  insert=arg+"("+selection+")";
+  offset=selection?insert.length:arg.length+1;
+ }
+ const next=value.slice(0,start)+insert+value.slice(end);
+ return next.length<=FORMULA_MAX?result(next,start+offset):{value,start,end};
+}
+if(typeof module!=="undefined")module.exports={parseFunction,findRoots,graphState,sharedGraph,graphLink,keyEdit};
 if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  const $=s=>document.querySelector(s),el=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
  const canvas=$("#graph-canvas"),ctx=canvas.getContext("2d"),panel=$("#function-panel"),list=$("#function-list"),points=$("#point-list"),add=$("#add-function"),angles=$("#angle-mode");
  const colors=["#83eccf","#ffc37d","#aebeff","#ff9bb5","#e5e389","#9cdbff","#ddbaff","#ffb5a9"],names=["f","g","h","p","q","r","s","t"],key="rechner4m3.graph.v1";
- let rows=["x^2","2x + 3"],degrees=false;
- try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.rows)&&saved.rows.length&&saved.rows.length<=8&&saved.rows.every(v=>typeof v==="string"&&v.length<=160)){rows=saved.rows;degrees=saved.degrees===true;}}catch{}
+ let rows,degrees,shared,activeInput=null,textKeyboard=false,shareAttempt=0;
+ const shareBox=$("#graph-share"),shareField=$("#graph-share-url"),shareStatus=$("#share-status"),sharedNote=$("#shared-graph-note");
+ const touchMode=window.matchMedia("(pointer: coarse)");
+ function readGraph(){
+  shared=sharedGraph(location.hash);
+  let state=shared;
+  if(!state)try{state=graphState(JSON.parse(localStorage.getItem(key)));}catch{}
+  ({rows,degrees}=state??{rows:["x^2","2x + 3"],degrees:false});
+  sharedNote.hidden=!shared;
+ }
+ readGraph();
  let view={x:0,y:0,zoom:1},fns=[],marks=[],selected=null,drag=null,job,timer;
  const graphFormat=new Intl.NumberFormat("de-DE",{maximumSignificantDigits:6,useGrouping:false});
  const num=x=>Math.abs(x)<1e-7?"0":graphFormat.format(x);
- const save=()=>{try{localStorage.setItem(key,JSON.stringify({rows,degrees}));}catch{}};
+ function invalidateLink(){
+  shareAttempt++;shareBox.hidden=true;shareStatus.hidden=true;
+ }
+ const save=()=>{
+  invalidateLink();
+  if(!shared)try{localStorage.setItem(key,JSON.stringify({rows,degrees}));}catch{}
+ };
+ const pad=el("div","graph-keypad"),padHead=el("div","graph-pad-head"),padTitle=el("span"),native=el("button"),closePad=el("button");
+ pad.id="graph-keypad";pad.setAttribute("role","group");pad.setAttribute("aria-label","Mathematische Tastatur");
+ padTitle.textContent="Mathe-Tastatur";native.type=closePad.type="button";closePad.textContent="Schließen";
+ padHead.append(padTitle,native,closePad);pad.append(padHead);
+ const basic=[
+  ["7"],["8"],["9"],["÷","insert","÷","Geteilt"],["x","insert","x","Variable x"],
+  ["4"],["5"],["6"],["×","insert","×","Mal"],["x²","insert","²","Quadrieren"],
+  ["1"],["2"],["3"],["−","insert","−","Minus"],["xʸ","wrap","^","Potenz"],
+  ["0"],[","],["("],[")"],["+"],
+  ["←","left","","Cursor nach links"],["→","right","","Cursor nach rechts"],["⌫","back","","Zeichen löschen"],["C","clear","","Funktion leeren"]
+ ];
+ const scientific=[
+  ["sin","wrap","sin","Sinus"],["cos","wrap","cos","Kosinus"],["tan","wrap","tan","Tangens"],["√","wrap","sqrt","Quadratwurzel"],["|x|","wrap","abs","Betrag"],
+  ["ln","wrap","ln","Natürlicher Logarithmus"],["log","wrap","log","Zehnerlogarithmus"],["exp","wrap","exp","Exponentialfunktion"],["π","insert","π","Pi"],["e","insert","e","Eulersche Zahl"]
+ ];
+ function keyGroup(keys){
+  const grid=el("div","graph-pad-keys");
+  keys.forEach(([label,action="insert",arg=label,description])=>{
+   const b=el("button");b.type="button";b.textContent=label;b.dataset.mathKey=action;if(description)b.setAttribute("aria-label",description);
+   b.addEventListener("click",()=>{
+    if(!activeInput)return;
+    const input=activeInput,{value,start,end}=keyEdit(input.value,input.selectionStart,input.selectionEnd,action,arg);
+    const changed=value!==input.value;
+    if(changed)input.value=value;
+    input.setSelectionRange(start,end);
+    if(changed)input.dispatchEvent(new Event("input",{bubbles:true}));
+   });
+   grid.append(b);
+  });
+  return grid;
+ }
+ pad.append(keyGroup(basic));
+ const extra=el("details","graph-pad-extra"),extraTitle=el("summary");
+ pad.append(keyGroup(scientific.slice(0,5)));
+ extraTitle.textContent="Weitere Funktionen und Konstanten";extra.append(extraTitle,keyGroup(scientific.slice(5)));pad.append(extra);
+ // Pointer taps keep the caret in the field; Tab still reaches the keypad buttons.
+ pad.addEventListener("pointerdown",e=>{if(e.target.closest("[data-math-key]")&&document.activeElement===activeInput)e.preventDefault();});
+ function setInputMode(){
+  native.hidden=!touchMode.matches;
+  native.textContent=textKeyboard?"Mathe statt Handy-Tastatur":"Handy-Tastatur";
+  native.setAttribute("aria-pressed",String(textKeyboard));
+  list.querySelectorAll("input").forEach(i=>i.inputMode=touchMode.matches&&!textKeyboard?"none":"text");
+ }
+ function openPad(input){
+  if(activeInput!==input){activeInput=input;input.closest(".function-row").append(pad);}
+  setInputMode();
+ }
+ function hidePad(keepFocus=false){
+  if(keepFocus&&activeInput&&pad.contains(document.activeElement))activeInput.focus({preventScroll:true});
+  activeInput=null;pad.remove();
+ }
+ native.addEventListener("click",()=>{
+  if(!activeInput)return;
+  textKeyboard=!textKeyboard;setInputMode();
+  const input=activeInput;input.blur();input.focus({preventScroll:true});
+ });
+ closePad.addEventListener("click",()=>hidePad(true));
+ if(typeof touchMode.addEventListener==="function")touchMode.addEventListener("change",setInputMode);
+ list.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeInput){e.preventDefault();hidePad(true);}});
+ $("#share-graph").addEventListener("click",async()=>{
+  if(!fns.length||rows.filter(v=>v.trim()).length!==fns.length){
+   shareBox.hidden=true;shareStatus.hidden=false;shareStatus.textContent="Gib mindestens eine gültige Funktion ein und korrigiere fehlerhafte Felder.";return;
+  }
+  const id=++shareAttempt,url=graphLink(location.href,rows,degrees);
+  shareField.value=url;shareBox.hidden=false;shareStatus.hidden=false;shareStatus.textContent="Link zu allen Funktionen erstellt.";
+  try{
+   await navigator.clipboard.writeText(url);
+   if(id===shareAttempt)shareStatus.textContent="Link zu allen Funktionen kopiert.";
+  }catch{
+   if(id===shareAttempt){shareStatus.textContent="Kopiere den Link aus dem markierten Feld.";shareField.focus();shareField.select();}
+  }
+ });
+ shareField.addEventListener("click",()=>shareField.select());
+ $("#own-functions").addEventListener("click",e=>{
+  e.preventDefault();const url=new URL(location.href);url.hash="";history.replaceState(null,"",url);readGraph();invalidateLink();renderRows();$("#share-graph").focus();
+ });
+ window.addEventListener("hashchange",()=>{readGraph();invalidateLink();renderRows();});
  function compileRows(){
   fns=[];selected=null;
   [...list.children].forEach((row,i)=>{
@@ -79,17 +204,18 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   refresh();
  }
  function renderRows(focus=-1){
-  list.replaceChildren();
+  hidePad();list.replaceChildren();
   rows.forEach((value,i)=>{
    const row=el("div","function-row"),input=el("input"),label=el("label"),remove=el("button","row-remove"),error=el("p","row-error");
    input.id="formula-"+i;label.htmlFor=input.id;error.id="formula-error-"+i;input.setAttribute("aria-describedby","function-help "+error.id);
-   input.maxLength=160;input.value=value;input.placeholder="z. B. x^2";input.autocomplete="off";input.spellcheck=false;input.style.setProperty("--curve",colors[i]);
+   input.maxLength=FORMULA_MAX;input.inputMode=touchMode.matches&&!textKeyboard?"none":"text";input.value=value;input.placeholder="z. B. x^2";input.autocomplete="off";input.spellcheck=false;input.style.setProperty("--curve",colors[i]);
    remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Funktion "+(i+1)+" entfernen");remove.disabled=rows.length===1;
+   input.addEventListener("focus",()=>openPad(input));input.addEventListener("click",()=>openPad(input));
    input.addEventListener("input",()=>{rows[i]=input.value;save();compileRows();});
    remove.addEventListener("click",()=>{rows.splice(i,1);save();renderRows(Math.min(i,rows.length-1));});
    row.append(label,input,remove,error);list.append(row);
   });
-  add.disabled=rows.length>=8;
+  add.disabled=rows.length>=GRAPH_MAX_ROWS;
   compileRows();
   if(focus>=0)list.children[focus]?.querySelector("input").focus();
  }
@@ -168,9 +294,9 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  }
  function reset(){view={x:0,y:0,zoom:1};refresh();}
  $("#zoom-in").addEventListener("click",()=>zoom(1.35));$("#zoom-out").addEventListener("click",()=>zoom(1/1.35));$("#reset-view").addEventListener("click",reset);
- $("#toggle-functions").addEventListener("click",e=>{panel.hidden=!panel.hidden;e.currentTarget.setAttribute("aria-expanded",String(!panel.hidden));refresh();});
+ $("#toggle-functions").addEventListener("click",e=>{panel.hidden=!panel.hidden;if(panel.hidden)hidePad();e.currentTarget.setAttribute("aria-expanded",String(!panel.hidden));refresh();});
  angles.addEventListener("click",()=>{degrees=!degrees;save();compileRows();});
- add.addEventListener("click",()=>{if(rows.length<8){rows.push("");save();renderRows(rows.length-1);}});
+ add.addEventListener("click",()=>{if(rows.length<GRAPH_MAX_ROWS){rows.push("");save();renderRows(rows.length-1);}});
  canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,e.offsetX,e.offsetY);},{passive:false});
  canvas.addEventListener("pointerdown",e=>{if(!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
  canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const s=geometry().scale;view.x-=(e.clientX-drag.x)/s;view.y+=(e.clientY-drag.y)/s;drag.x=e.clientX;drag.y=e.clientY;refresh();});

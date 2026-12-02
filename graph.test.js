@@ -40,3 +40,26 @@ test("Nullstellen an Definitionsgrenzen abseits des Abtastrasters",()=>{
  assert.deepEqual(findRoots(parseFunction("1/sqrt(x-0,12345)").fn,-10,10).points,[]);
  assert.deepEqual(findRoots(parseFunction("(x-0,12345)/(sqrt(x-0,12345))").fn,-10,10).points,[]);
 });
+test("Mathetastatur fügt x, Potenz und Funktionen an der Einfügemarke ein",()=>{
+ const {keyEdit}=require("./graph.js");
+ let a=keyEdit("",0,0,"wrap","sin");
+ assert.deepEqual(a,{value:"sin()",start:4,end:4});
+ a=keyEdit(a.value,a.start,a.end,"insert","x");
+ assert.deepEqual(a,{value:"sin(x)",start:5,end:5});
+ assert.equal(parseFunction(a.value).fn(Math.PI/2),1);
+ a=keyEdit("x",1,1,"wrap","^");
+ assert.deepEqual(a,{value:"x^()",start:3,end:3});
+ a=keyEdit(a.value,a.start,a.end,"insert","3");
+ assert.equal(parseFunction(a.value).fn(2),8);
+ assert.deepEqual(keyEdit("2x+1",0,2,"wrap","cos"),{value:"cos(2x)+1",start:7,end:7});
+ assert.deepEqual(keyEdit("sin(x)",4,5,"back",""),{value:"sin()",start:4,end:4});
+ assert.deepEqual(keyEdit("x+3",1,2,"right",""),{value:"x+3",start:2,end:2});
+});
+test("Ein Link übernimmt alle Funktionen und den Winkelmodus, ungültige Daten werden abgelehnt",()=>{
+ const {graphLink,sharedGraph}=require("./graph.js");
+ const rows=["f(x)=x²","g(x)=sin(x)","","y=2x+1"],u=new URL(graphLink("https://example.test/graph.html?test=1#alt",rows,true));
+ assert.deepEqual(sharedGraph(u.hash),{rows,degrees:true});
+ assert.equal(u.pathname,"/graph.html");assert.equal(u.search,"");
+ assert.equal(sharedGraph("#funktionen=%7B"),null);
+ assert.equal(sharedGraph("#funktionen="+encodeURIComponent(JSON.stringify({rows:Array(9).fill("x"),degrees:false}))),null);
+});
