@@ -184,7 +184,15 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
  for(const id of new Set(Object.values(views).map(([id])=>id)))$("#"+id).hidden=id!==views[here][0];
  if(subject)$("#formula-title").textContent=views[here][1];
  document.querySelectorAll("[data-convert-view]").forEach(a=>{if(a.dataset.convertView===here)a.setAttribute("aria-current","page");});
- $("#converter-crumb").textContent="Umrechner: "+views[here][1];
+ const areaPath=params.get("bereich"),hasSubpage=areaPath==="formeln"||areaPath===here;
+ $("#converter-crumb-home").hidden=$("#converter-crumb-divider").hidden=!hasSubpage;
+ $("#converter-crumb").textContent=hasSubpage?views[here][1]:"Umrechner";
+ function showSubCrumb(label){
+  const area=$("#converter-crumb-section");
+  area.textContent=views[here][1];area.href="./umrechner.html?bereich="+here;
+  area.hidden=$("#converter-crumb-section-divider").hidden=false;
+  $("#converter-crumb").textContent=label;
+ }
  const options=(select,items,val)=>{select.replaceChildren(...items.map(([id,text])=>new Option(text,id)));if(items.some(([k])=>k===val))select.value=val;};
  const output=(element,fn)=>{
   try{const t=fn();element.textContent=t??"";element.dataset.error="false";}
@@ -280,6 +288,12 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
   const requested=params.get("formel"), requestedGroup=params.get("gruppe")==="wirtschaft"?"preise":params.get("gruppe"),
    groups=formulaSections[here];
   options(group,groups,formulaGroup(requested)??requestedGroup);
+  if(here==="physik"){
+   $("#formula-group-label").hidden=true;$("#physics-nav").hidden=false;
+   for(const a of document.querySelectorAll("[data-physics-view]")){
+    if(a.dataset.physicsView===group.value){a.setAttribute("aria-current","page");showSubCrumb(a.textContent);}
+   }
+  }
   const fieldLabel=(fo,id)=>fo.fields[id].label+(fo.fields[id].unit?" ("+fo.fields[id].unit+")":"");
   let thumbs=$("#yt-thumbs").getAttribute("aria-pressed")==="true",catalogPromise;
   const getData=path=>fetch("./data/"+path+".json").then(r=>{if(!r.ok)throw Error();return r.json();});
@@ -373,7 +387,7 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
  if(here==="informatik"){
   const it=params.get("werkzeug")==="logik"?"logik":"zahlensysteme";
   $("#bases-tool").hidden=it==="logik";$("#logic-tool").hidden=it!=="logik";
-  document.querySelectorAll("[data-it-view]").forEach(a=>{if(a.dataset.itView===it)a.setAttribute("aria-current","page");});
+  document.querySelectorAll("[data-it-view]").forEach(a=>{if(a.dataset.itView===it){a.setAttribute("aria-current","page");showSubCrumb(a.textContent);}});
   if(it==="zahlensysteme"){
    const from=$("#base-from"),value=$("#base-value"),results=$("#base-results"),err=$("#base-error");
    options(from,bases.map(([id,n])=>[String(id),n+" (Basis "+id+")"]),"2");
@@ -404,7 +418,7 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
  }
  window.addEventListener("rechner4m3:share",e=>{
   const url=new URL(e.detail.url);url.searchParams.set("bereich",here);
-  if(subject){url.searchParams.delete("gruppe");url.searchParams.set("formel",$("#formula-type").value);const target=$("#formula-target").value;if(target)url.searchParams.set("gesucht",target);else url.searchParams.delete("gesucht");}
+  if(subject){if(here==="physik")url.searchParams.set("gruppe",$("#formula-group").value);else url.searchParams.delete("gruppe");url.searchParams.set("formel",$("#formula-type").value);const target=$("#formula-target").value;if(target)url.searchParams.set("gesucht",target);else url.searchParams.delete("gesucht");}
   if(here==="informatik")url.searchParams.set("werkzeug",$("#logic-tool").hidden?"zahlensysteme":"logik");
   e.detail.url=url.href;e.detail.title=views[here][1]+" · Rechner4M3";
  });

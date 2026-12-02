@@ -117,3 +117,5 @@ main{grid-template-rows:auto auto}
 .circuit-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem}
 .circuit-inputs>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.35rem}
 .formula-videos .formula-thumb img{width:100%;height:100%;object-fit:cover}
+
+.physics-nav{margin:0 0 .75rem}
