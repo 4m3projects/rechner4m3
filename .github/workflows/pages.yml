@@ -18,7 +18,9 @@ jobs:
       - name: Statische Website bereitstellen
         run: |
           mkdir -p dist
-          cp index.html graph.html style.css rechner.js graph.js dist/
+          cp index.html graph.html themen.html style.css rechner.js graph.js themen.js dist/
+          mkdir -p dist/data
+          cp data/kanaele.json data/themen.json dist/data/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

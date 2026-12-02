@@ -1,0 +1,38 @@
+[
+  {
+    "id": "UC97dp7op_ZjSCNp3DRLGymQ",
+    "name": "DorFuchs",
+    "handle": "DorFuchs",
+    "source": "https://www.dorfuchs.de/mathe-songs",
+    "sourceLabel": "Mathe-Song-Übersicht"
+  },
+  {
+    "id": "UCy0FxMgGUlRnkxCoNZUNRQQ",
+    "name": "Lehrerschmidt",
+    "handle": "Lehrerschmidt",
+    "source": "https://www.lehrer-schmidt.de/mathematik/",
+    "sourceLabel": "Mathematik-Übersicht"
+  },
+  {
+    "id": "UCMZgTsrg4GbC7meNeOL86fg",
+    "name": "MathemaTrick",
+    "handle": "MathemaTrick",
+    "source": "https://mathematrick.de/videos/",
+    "sourceLabel": "Videoübersicht"
+  },
+  {
+    "id": "UCPtUzxTfdaxAmr4ie9bXZVA",
+    "name": "Mathe by Daniel Jung",
+    "handle": "mathebydanieljung",
+    "source": "https://danieljung.io/mathe-by-daniel-jung/",
+    "sourceLabel": "Projektseite"
+  },
+  {
+    "id": "UCaxX8488TqU6bZdcKpxPVvQ",
+    "name": "musstewissen Mathe",
+    "handle": "musstewissenMathe",
+    "source": "https://www.youtube.com/playlist?list=UUaxX8488TqU6bZdcKpxPVvQ&hl=de",
+    "sourceLabel": "Vollständige öffentliche Uploadliste auf YouTube",
+    "coverage": "Öffentliches Archiv vollständig: 34 Lernvideos und 1 Kanaltrailer"
+  }
+]

@@ -1,0 +1,25 @@
+name: Mathe-Kanalinventar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "27 6 * * 2"
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    env:
+      YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Freigegebene Kanäle paginieren
+        run: node scripts/youtube-inventar.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: youtube-inventar
+          path: youtube-inventar.json
+          retention-days: 7
+          if-no-files-found: ignore

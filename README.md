@@ -21,3 +21,9 @@ Im Reiter **Graph** bis zu acht reelle Funktionen eingeben, etwa `x^2`, `y = 2x 
 Tests: `node --test *.test.js`.
 
 Klick oder Tipp auf ein Funktionsfeld öffnet die Mathe-Tastatur darunter. Auf dem Handy kann man bei Bedarf zur normalen Tastatur wechseln. **Funktionen teilen** kopiert einen Link für die gesamte Funktionsliste samt Winkeleinheit. Geteilte Funktionen werden aus dem URL-Fragment geladen und überschreiben keine lokal gespeicherte Liste.
+
+## Themen
+
+`themen.html` zeigt die Lernvideos der freigegebenen Kanäle. Whitelist, Vorschläge und Regeln für die laufende KI-Einordnung stehen in [AGENTS.md](AGENTS.md). Der [Kanalvorschlag](https://github.com/4m3projects/rechner4m3/issues/new?template=kanalvorschlag.yml) ist öffentlich. YouTube-Vorschaubilder sind bis zur Freigabe deaktiviert.
+
+Der Workflow **Mathe-Kanalinventar** listet mit dem GitHub-Secret `YOUTUBE_DATA_API_KEY` die öffentlichen Uploads der Whitelist über die YouTube Data API auf. Das Resultat ist ein kurzlebiges Kandidatenartefakt, keine Veröffentlichung. Ohne Schlüssel überspringt der Workflow den Abruf. Eine KI prüft beim Nachpflegen, welche Kandidaten mathematisch relevant sind, und ergänzt belegte Themen und Kurztexte; die Anfangsliste hat außerhalb des ausdrücklich vollständigen Archivs keine Vollständigkeitsgarantie.

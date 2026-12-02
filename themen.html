@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Lernvideos aus ausgewählten Mathe-Kanälen, nach Themen sortiert."><title>Themen · Rechner4M3</title><link rel="stylesheet" href="./style.css"><script defer src="./rechner.js"></script><script defer src="./themen.js"></script></head>
+<body class="topics-page">
+<div class="rechner-sticky"><header class="rechner-header"><a class="brand" href="./">Rechner<span>4M3</span></a><nav aria-label="Rechneransichten"><a href="./#rechner">Rechner</a><a href="./#wissenschaft">Wissenschaftsrechner</a><a href="./graph.html">Graph</a><a href="./themen.html" aria-current="page">Themen</a></nav><a class="tools-link" href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a></header>
+<nav class="crumb" aria-label="Brotkrümelnavigation"><a href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a><span aria-hidden="true">›</span><a href="./">Rechner4M3</a><span aria-hidden="true">›</span><span aria-current="page">Themen</span></nav></div>
+<main class="topics-main" id="topics-root">
+<section class="topics-intro" aria-labelledby="topics-title"><p class="eyebrow">RECHNER4M3 · MATHEMATIK VERSTEHEN</p>
+<h1 id="topics-title">Mathe-Themen</h1>
+<p>Finde Lernvideos nach Thema, Unterthema und Kanal. Die Liste wächst; die Videos bleiben bei ihren Urhebern auf YouTube.</p>
+<div class="topic-actions"><button type="button" id="yt-thumbs" aria-pressed="false">YouTube-Vorschaubilder: aus</button><a href="https://github.com/4m3projects/rechner4m3/issues/new?template=kanalvorschlag.yml" target="_blank" rel="noopener noreferrer">Kanal auf GitHub vorschlagen ↗</a></div>
+<p class="graph-help">Vorschaubilder werden nur mit deiner Freigabe von YouTube geladen. Videotitel führen zu YouTube, es startet nichts automatisch.</p>
+<details class="topic-channels"><summary>Freigegebene Kanäle und Erfassungsstand</summary><ul id="topic-channels"></ul></details>
+</section>
+<section class="topic-filters" aria-label="Lernvideos filtern">
+<label>Suche<input type="search" id="topic-search" placeholder="z. B. Parabel, Brüche oder Sinus"></label>
+<label>Thema<select id="topic-area"><option value="">Alle Themen</option></select></label>
+<label>Unterthema<select id="topic-sub"><option value="">Alle Unterthemen</option></select></label>
+<label>Kanal<select id="topic-channel"><option value="">Alle Kanäle</option></select></label>
+<button id="topic-reset" type="button">Filter zurücksetzen</button>
+</section>
+<section class="topic-results" aria-labelledby="topic-result-title"><h2 id="topic-result-title">Lernvideos</h2><p id="topic-count" role="status">Die Liste wird geladen …</p><div id="topic-videos" class="topic-cards"></div><button type="button" id="topic-more" hidden>Weitere Videos anzeigen</button>
+<noscript><p>Für die Filter brauchst du JavaScript. <a href="./data/themen.json">Videoliste als Datendatei</a>.</p></noscript></section>
+</main><footer><span>Unabhängige Lernsammlung · Rechner4M3</span><a href="https://github.com/4m3projects/rechner4m3">Projekt auf GitHub</a></footer>
+</body></html>

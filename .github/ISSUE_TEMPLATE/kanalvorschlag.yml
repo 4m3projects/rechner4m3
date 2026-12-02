@@ -1,0 +1,26 @@
+name: Mathe-Kanal vorschlagen
+description: Einen eigenen oder fremden YouTube-Kanal für die Rechner4M3-Themenübersicht vorschlagen
+title: "Kanalvorschlag: "
+body:
+  - type: markdown
+    attributes:
+      value: Jeder kann einen eigenen oder fremden Kanal vorschlagen. Veröffentlichung im Katalog erfolgt erst nach Freigabe. Bitte keine privaten Kontaktdaten eintragen.
+  - type: input
+    id: channel
+    attributes:
+      label: Offizieller YouTube-Kanal
+      placeholder: https://www.youtube.com/@Kanalname
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Warum passt der Kanal?
+      description: Welche Mathethemen und Zielgruppen deckt er ab, und was macht ihn als Lernangebot nützlich?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Gute Beispielvideos (optional)
+      description: Verlinke bis zu drei konkrete Videos und nenne das Thema.
