@@ -63,3 +63,18 @@ test("Ein Link übernimmt alle Funktionen und den Winkelmodus, ungültige Daten 
  assert.equal(sharedGraph("#funktionen=%7B"),null);
  assert.equal(sharedGraph("#funktionen="+encodeURIComponent(JSON.stringify({rows:Array(9).fill("x"),degrees:false}))),null);
 });
+
+test("Zoom hält den Weltpunkt unter Mauszeiger oder wandernder Fingermitte",()=>{
+ const {zoomViewAt}=require("./graph.js"),v={x:2,y:-3,zoom:1.75},w=750,h=400;
+ const start={x:530,y:170},end={x:600,y:260};
+ const world=(view,p)=>{const s=Math.min(w,h)*view.zoom/20;return [view.x+(p.x-w/2)/s,view.y-(p.y-h/2)/s];};
+ const before=world(v,start),pinch=zoomViewAt(v,w,h,2,start,end),wheel=zoomViewAt(v,w,h,.5,start);
+ assert.equal(pinch.zoom,3.5);
+ world(pinch,end).forEach((x,i)=>close(x,before[i]));
+ world(wheel,start).forEach((x,i)=>close(x,before[i]));
+});
+test("Zoomgrenzen bleiben auch bei großen Gesten erhalten",()=>{
+ const {zoomViewAt}=require("./graph.js"),v={x:0,y:0,zoom:1},p={x:100,y:100};
+ assert.equal(zoomViewAt(v,200,200,1e9,p).zoom,300);
+ assert.equal(zoomViewAt(v,200,200,1e-9,p).zoom,.02);
+});

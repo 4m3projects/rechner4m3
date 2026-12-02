@@ -88,7 +88,15 @@ function keyEdit(value,start,end,key,arg){
  const next=value.slice(0,start)+insert+value.slice(end);
  return next.length<=FORMULA_MAX?result(next,start+offset):{value,start,end};
 }
-if(typeof module!=="undefined")module.exports={parseFunction,findRoots,graphState,sharedGraph,graphLink,keyEdit};
+// Keep the old world point under the new screen position, even while pinching and moving.
+function zoomViewAt(view,w,h,factor,from,to=from){
+ const zoom=Math.max(.02,Math.min(300,view.zoom*factor));
+ const scale=Math.max(1,Math.min(w,h))*view.zoom/20,newScale=scale*zoom/view.zoom;
+ const cx=w/2,cy=h/2;
+ return {zoom,x:view.x+(from.x-cx)/scale-(to.x-cx)/newScale,
+  y:view.y-(from.y-cy)/scale+(to.y-cy)/newScale};
+}
+if(typeof module!=="undefined")module.exports={parseFunction,findRoots,graphState,sharedGraph,graphLink,keyEdit,zoomViewAt};
 if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  const $=s=>document.querySelector(s),el=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
  const canvas=$("#graph-canvas"),ctx=canvas.getContext("2d"),panel=$("#function-panel"),list=$("#function-list"),points=$("#point-list"),add=$("#add-function"),angles=$("#angle-mode");
@@ -104,6 +112,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   sharedNote.hidden=!shared;
  }
  readGraph();
+ const touchPoints=new Map();
  let view={x:0,y:0,zoom:1},fns=[],marks=[],selected=null,drag=null,job,timer;
  const graphFormat=new Intl.NumberFormat("de-DE",{maximumSignificantDigits:6,useGrouping:false});
  const num=x=>Math.abs(x)<1e-7?"0":graphFormat.format(x);
@@ -278,18 +287,55 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  }
  function refresh(){cancelAnimationFrame(job);job=requestAnimationFrame(draw);clearTimeout(timer);timer=setTimeout(computePoints,120);}
  function zoom(factor,px=canvas.clientWidth/2,py=canvas.clientHeight/2){
-  const before=geometry(),ratio=Math.max(.02,Math.min(300,view.zoom*factor))/view.zoom;
-  view.x+=(px-before.w/2)/before.scale*(1-1/ratio);view.y-=(py-before.h/2)/before.scale*(1-1/ratio);view.zoom*=ratio;refresh();
+  view=zoomViewAt(view,canvas.clientWidth,canvas.clientHeight,factor,{x:px,y:py});refresh();
  }
  function reset(){view={x:0,y:0,zoom:1};refresh();}
  $("#zoom-in").addEventListener("click",()=>zoom(1.35));$("#zoom-out").addEventListener("click",()=>zoom(1/1.35));$("#reset-view").addEventListener("click",reset);
  $("#toggle-functions").addEventListener("click",e=>{panel.hidden=!panel.hidden;if(panel.hidden)hidePad();e.currentTarget.setAttribute("aria-expanded",String(!panel.hidden));refresh();});
  angles.addEventListener("click",()=>{degrees=!degrees;save();compileRows();});
  add.addEventListener("click",()=>{if(rows.length<GRAPH_MAX_ROWS){rows.push("");save();renderRows(rows.length-1);}});
- canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,e.offsetX,e.offsetY);},{passive:false});
- canvas.addEventListener("pointerdown",e=>{if(!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
- canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const s=geometry().scale;view.x-=(e.clientX-drag.x)/s;view.y+=(e.clientY-drag.y)/s;drag.x=e.clientX;drag.y=e.clientY;refresh();});
- for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null;});
+ function screenPoint(client){
+  const r=canvas.getBoundingClientRect();
+  return {x:client.x-r.left,y:client.y-r.top};
+ }
+ canvas.addEventListener("wheel",e=>{
+  if((!e.ctrlKey&&!e.metaKey)||!e.deltaY||!e.cancelable)return;
+  e.preventDefault();
+  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1);
+  const point=screenPoint({x:e.clientX,y:e.clientY});
+  zoom(Math.exp(-Math.max(-180,Math.min(delta,180))*.0025),point.x,point.y);
+ },{passive:false});
+ const distance=(a,b)=>Math.max(4,Math.hypot(a.x-b.x,a.y-b.y));
+ const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ function pan(from,to){
+  const scale=geometry().scale;view.x-=(to.x-from.x)/scale;view.y+=(to.y-from.y)/scale;refresh();
+ }
+ canvas.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="touch"){
+   touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  }else if(e.isPrimary&&e.button===0&&!touchPoints.size){
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  }else return;
+  canvas.setPointerCapture(e.pointerId);
+ });
+ canvas.addEventListener("pointermove",e=>{
+  const next={x:e.clientX,y:e.clientY};
+  if(touchPoints.has(e.pointerId)){
+   const before=[...touchPoints.values()];
+   touchPoints.set(e.pointerId,next);
+   if(before.length===1){pan(before[0],next);return;}
+   const after=[...touchPoints.values()];
+   if(before[0]===after[0]&&before[1]===after[1])return;
+   view=zoomViewAt(view,canvas.clientWidth,canvas.clientHeight,distance(after[0],after[1])/distance(before[0],before[1]),
+    screenPoint(midpoint(before[0],before[1])),screenPoint(midpoint(after[0],after[1])));
+   refresh();
+  }else if(!touchPoints.size&&drag?.id===e.pointerId){
+   pan(drag,next);drag={id:e.pointerId,...next};
+  }
+ });
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,e=>{
+  touchPoints.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;
+ });
  canvas.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return;
   const n=45/geometry().scale;

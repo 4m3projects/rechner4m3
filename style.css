@@ -119,3 +119,11 @@ main{grid-template-rows:auto auto}
 .formula-videos .formula-thumb img{width:100%;height:100%;object-fit:cover}
 
 .physics-nav{margin:0 0 .75rem}
+
+.graph-stage-notes p{margin:.25rem .55rem;padding:0}
+.graph-stage-notes p:last-child{margin-bottom:.4rem}
+.graph-touch-hint{display:none}
+@media (pointer:coarse){.graph-touch-hint{display:inline}.graph-wheel-hint{display:none}}
+.history-heading{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+#clear-history{min-height:44px;padding:.3rem .6rem;font-size:.85rem}
+#confirm-clear-history{color:#ffb5a9}

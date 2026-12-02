@@ -51,11 +51,15 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  let degrees=true,ans=0,editAns=0,finished=false;
  const list=document.querySelector("#history-list"),empty=document.querySelector("#history-empty");
  const HISTORY_KEY="rechner4m3.history.v1",HISTORY_MAX=50;
- let history=[];
- try{
-  const saved=JSON.parse(window.localStorage.getItem(HISTORY_KEY)||"[]");
-  if(Array.isArray(saved))history=saved.filter(x=>x&&typeof x.expression==="string"&&x.expression.trim()&&x.expression.length<=160&&Number.isFinite(x.value)&&typeof x.degrees==="boolean"&&Number.isFinite(x.editAns)).slice(0,HISTORY_MAX);
- }catch{ /* The calculator works without storage. */ }
+ const clearHistory=document.querySelector("#clear-history"),historyDialog=document.querySelector("#history-dialog");
+ function readHistory(fallback=[]){
+  try{
+   const saved=JSON.parse(window.localStorage.getItem(HISTORY_KEY)||"[]");
+   if(Array.isArray(saved))return saved.filter(x=>x&&typeof x.expression==="string"&&x.expression.trim()&&x.expression.length<=160&&Number.isFinite(x.value)&&typeof x.degrees==="boolean"&&Number.isFinite(x.editAns)).slice(0,HISTORY_MAX);
+  }catch{ /* The calculator works without storage. */ }
+  return fallback;
+ }
+ let history=readHistory();
  const keys=[
  ["C","clear","Alles löschen","op"],["⌫","delete","Letztes Zeichen löschen","op"],["%","%","Prozent: geteilt durch 100","op"],["÷","÷","Geteilt","op"],
  ["7","7"],["8","8"],["9","9"],["×","×","Mal","op"],
@@ -78,7 +82,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   catch{show("…");}
  }
  function renderHistory(){
-  list.replaceChildren();empty.hidden=history.length>0;
+  list.replaceChildren();empty.hidden=history.length>0;if(clearHistory)clearHistory.disabled=!history.length;
   for(const entry of history){
    const li=document.createElement("li"),button=document.createElement("button"),expression=document.createElement("span"),value=document.createElement("span");
    button.type="button";button.className="history-entry";
@@ -90,6 +94,22 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
    });
   }
  }
+ clearHistory?.addEventListener("click",()=>{
+  if(!history.length)return;
+  historyDialog.returnValue="";historyDialog.showModal();
+ });
+ historyDialog?.addEventListener("close",()=>{
+  if(historyDialog.returnValue!=="delete")return;
+  history=[];
+  let message="Verlauf gelöscht.";
+  try{window.localStorage.removeItem(HISTORY_KEY);}catch{message="Verlauf nur für diese Sitzung geleert.";}
+  empty.textContent=message;renderHistory();
+  document.querySelector("#history-title").focus();
+ });
+ window.addEventListener?.("storage",e=>{
+  if(e.key!==HISTORY_KEY&&e.key!==null)return;
+  history=readHistory(history);empty.textContent="Noch keine Rechnungen gespeichert.";renderHistory();
+ });
  function compute(){
   if(finished)return;
   try{
@@ -142,7 +162,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  input.addEventListener("input",()=>{finished=false;preview();});
  renderHistory();
  document.addEventListener("keydown",e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+  if(historyDialog?.open||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
   if(e.key==="Escape"){e.preventDefault();act("clear");return;}
   if(e.key==="Enter"&&document.activeElement?.tagName!=="BUTTON"){e.preventDefault();compute();return;}
   if(e.key==="="){e.preventDefault();compute();return;}
