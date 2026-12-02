@@ -192,7 +192,6 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  function setupChannelDirectory(){
   const box=$("#topic-channel-directory");
   box.hidden=!!activeChannel;
-  box.open=!route.area&&!grade&&!params.get("q")&&selected===null;
   if(activeChannel){
    const scope=$("#topic-channel-scope");scope.hidden=false;
    scope.append(el("strong","Nur "+activeChannel.name),link("Alle Kanäle",topicPath(route.area,route.sub,grade),false));
