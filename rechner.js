@@ -142,4 +142,46 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   if(/^[0-9.,()+*/^%−-]$/.test(e.key)){e.preventDefault();act(e.key);}
   else if(e.key==="Backspace"&&document.activeElement!==input){e.preventDefault();act("delete");}
  });
+}if(typeof document!=="undefined"&&document.querySelector("#share-page")){
+ const share=document.querySelector("#share-page"),yt=document.querySelector("#yt-thumbs"),state=document.querySelector("#yt-thumbs-state");
+ const CONSOLE_THUMB_KEY="p4m3.ytVorschaubilder";
+ let thumbs=false;
+ function setThumbs(value){
+  thumbs=value;yt.setAttribute("aria-pressed",String(value));state.textContent=value?"An":"Aus";
+  window.dispatchEvent(new CustomEvent("rechner4m3:thumbnails",{detail:{enabled:value}}));
+ }
+ function readThumbs(){try{setThumbs(localStorage.getItem(CONSOLE_THUMB_KEY)==="ja");}catch{setThumbs(thumbs);}}
+ readThumbs();
+ yt.addEventListener("click",()=>{const next=!thumbs;try{localStorage.setItem(CONSOLE_THUMB_KEY,next?"ja":"nein");}catch{}setThumbs(next);});
+ window.addEventListener("storage",e=>{if(e.key===CONSOLE_THUMB_KEY||e.key===null)readThumbs();});
+ const make=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e;};
+ const dialog=make("dialog"),title=make("h2","Link teilen"),msg=make("p"),controls=make("div"),copy=make("button","Link kopieren"),wa=make("a","WhatsApp"),close=make("button","Schließen"),field=make("input");
+ dialog.className="share-dialog";title.id="share-dialog-title";dialog.setAttribute("aria-labelledby",title.id);
+ msg.setAttribute("role","status");controls.className="share-dialog-actions";copy.type=close.type="button";
+ wa.target="_blank";wa.rel="noopener noreferrer";field.type="url";field.readOnly=true;field.hidden=true;field.setAttribute("aria-label","Link zum manuellen Kopieren");
+ controls.append(copy,wa,close);dialog.append(title,msg,field,controls);document.body.append(dialog);
+ let address="";
+ function openFallback(error=""){
+  msg.textContent=error||"Wähle, wie du den Link teilen möchtest.";field.hidden=true;
+  copy.hidden=wa.hidden=!!error;
+  if(!error)wa.href="https://wa.me/?text="+encodeURIComponent(address);
+  if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
+ }
+ close.addEventListener("click",()=>{if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");share.focus();});
+ copy.addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(address);msg.textContent="Link kopiert.";}
+  catch{msg.textContent="Kopiere den Link aus dem markierten Feld.";field.value=address;field.hidden=false;field.focus();field.select();}
+ });
+ share.addEventListener("click",async()=>{
+  const base=new URL(location.href);base.search="";if(base.hash!=="#wissenschaft")base.hash="";
+  const detail={url:base.href,title:document.title,error:""};
+  window.dispatchEvent(new CustomEvent("rechner4m3:share",{detail}));
+  if(detail.error){openFallback(detail.error);return;}
+  address=detail.url;
+  if(typeof navigator.share==="function"){
+   try{await navigator.share({title:detail.title,url:detail.url});return;}
+   catch(e){if(e.name==="AbortError")return;}
+  }
+  openFallback();
+ });
 }

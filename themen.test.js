@@ -51,3 +51,23 @@ test("Kanalauswahl nutzt stabile IDs, unterstützt mehrere und fällt bei veralt
  assert.equal(channelPreference('["veraltet"]',channels),null);
  assert.equal(channelPreference(null,channels),null);
 });
+test("Klassenfilter: ausdrückliche Stufe gewinnt, Richtwert und fehlende Zuordnung bleiben erkennbar",()=>{
+ const {audienceFor,matchesGrade,normalizeGrade,audienceLabel}=require("./themen.js");
+ const exact=audienceFor(videos.find(v=>v[1]==="RXAUHcB0b6A"));
+ assert.deepEqual(exact,{range:[1,1],basis:"Videotitel"});
+ assert.ok(matchesGrade(exact,"grundschule"));assert.ok(!matchesGrade(exact,"2"));
+ assert.match(audienceLabel(exact),/laut Titel/);
+ const est=audienceFor(videos.find(v=>v[1]==="tSovvlCxUNs"));
+ assert.deepEqual(est,{range:[11,13],basis:"Richtwert"});
+ assert.ok(matchesGrade(est,"11"));assert.ok(!matchesGrade(est,"mittelstufe"));
+ assert.match(audienceLabel(est),/^ca\./);
+ assert.ok(matchesGrade(null,"offen"));assert.ok(!matchesGrade(null,"5"));
+ assert.equal(normalizeGrade("14"),"");
+ const u=new URL(require("./themen.js").topicPath("Grundlagen","Grundrechenarten","1"),"https://example.test");
+ assert.equal(u.searchParams.get("klasse"),"1");
+});
+test("Klassen-, Kanal- und Textfilter greifen zusammen",()=>{
+ const id=channels.find(c=>c.name==="SpaßLernFabrik").id;
+ const results=videos.filter(row=>topicMatches(row,channels,{search:"zahlenmauer",grade:"1",selectedIds:new Set([id])}));
+ assert.deepEqual(results.map(r=>r[1]),["RXAUHcB0b6A"]);
+});

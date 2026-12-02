@@ -2,15 +2,68 @@
 const normalizeTopic=s=>s.toLocaleLowerCase("de").normalize("NFD").replace(/\p{Diacritic}/gu,"").replace(/ß/g,"ss");
 const VIDEO_ID=/^[\w-]{11}$/;
 const VIDEO_PAGE=24;
-function topicMatches(row,channels,{search="",area="",sub="",channel="",selectedIds=null}={}){
+const gradeNames={grundschule:"Grundschule",unterstufe:"Klasse 5–6",mittelstufe:"Klasse 7–10",oberstufe:"Oberstufe",studium:"Studium",offen:"Noch nicht eingeordnet"};
+const gradeGroups={grundschule:[1,4],unterstufe:[5,6],mittelstufe:[7,10],oberstufe:[11,13]};
+const gradeTopics={
+ "Bruchrechnung":[5,7],"Prozent, Dreisatz und Zinsen":[7,9],
+ "Terme":[7,9],"Gleichungssysteme":[8,10],"Quadratische Gleichungen":[9,10],
+ "Lineare Funktionen":[7,10],"Quadratische Funktionen":[9,10],"Exponential- und Logarithmusfunktionen":[9,12],
+ "Satz des Pythagoras":[8,10],"Trigonometrie":[9,11],"Körper":[5,10],
+ "Ableitungen":[11,13],"Integrale":[12,13],"Grenzwerte und Stetigkeit":[11,13]
+};
+function normalizeGrade(value){return typeof value==="string"&&(/^(?:[1-9]|1[0-3])$/.test(value)||Object.hasOwn(gradeNames,value))?value:"";}
+function audienceFor(row){
+ const [,,,area,sub]=row,title=row[2].normalize("NFC");
+ const explicit=title.match(/(?:\bklasse|\bjahrgangsstufe)\s*(1[0-3]|[1-9])\b(?:\s*(?:[–/–-]|bis|und|&)\s*(1[0-3]|[1-9])\b)?|\b(1[0-3]|[1-9])\.\s*(?:klasse|jahrgangsstufe)\b/i);
+ if(explicit){
+  const first=Number(explicit[1]||explicit[3]),last=Number(explicit[2]||first);
+  return {range:[Math.min(first,last),Math.max(first,last)],basis:"Videotitel"};
+ }
+ if(/\b(?:Uni|Studium|Hochschule|Universität)\b/i.test(title))return {study:true,basis:"Videotitel"};
+ if(/Doppelintegral|double integral|Differentialgleichung/i.test(title))return {study:true,basis:"Richtwert"};
+ if(/Grundschule/i.test(title))return {range:[1,4],basis:"Videotitel"};
+ if(/Oberstufe|Abitur|Mathe-Abi/i.test(title))return {range:[11,13],basis:"Videotitel"};
+ let range;
+ if(/\b(?:schriftliches?|schriftlich)\b/i.test(title)&&/addier|subtrah|multipl|divid|division|addition|subtraktion/i.test(title)){
+  range=/komma|dezimal/i.test(title)?[5,6]:[3,4];
+ }else if(/Zahlenmauer|Zahlenhäuser|Verliebte Zahlen|Zehnerübergang/i.test(title))range=[1,3];
+ else if(/einmaleins|verdoppeln|halbieren/i.test(title))range=[2,4];
+ else if(/\b(?:kombinatorik|permutation|laplace|baumdiagramm)\b/i.test(title))range=[7,10];
+ else if(/arithmetisches mittel|median|säulendiagramm|strichliste/i.test(title)&&area==="Stochastik")range=[5,7];
+ else if(/kreisberechnung|kreisumfang|kreisfläche|umfang und fläche von kreisen/i.test(title)&&area==="Geometrie")range=[7,10];
+ else if(/winkelarten|winkelsatz|winkel messen|winkel zeichnen/i.test(title)&&area==="Geometrie")range=[5,8];
+ else if(/Nullstellen|Schnittpunkt/i.test(title)&&area==="Funktionen"&&!/schar/i.test(title))range=[8,10];
+ else range=Object.hasOwn(gradeTopics,sub)?gradeTopics[sub]:null;
+ if(area==="Einordnung offen"||area==="Kanalvorstellung")range=null;
+ return range?{range,basis:"Richtwert"}:null;
+}
+function matchesGrade(audience,grade){
+ if(!grade)return true;
+ if(grade==="offen")return audience===null;
+ if(grade==="studium")return !!audience?.study;
+ if(!audience?.range)return false;
+ const n=Number(grade),target=Object.hasOwn(gradeGroups,grade)?gradeGroups[grade]:[n,n];
+ return target[0]<=audience.range[1]&&target[1]>=audience.range[0];
+}
+function audienceLabel(audience){
+ if(!audience)return "Klasse: noch nicht eingeordnet";
+ const source=audience.basis==="Richtwert"?"ca. ":"";
+ if(audience.study)return source+"Studium"+(source?"":" · laut Titel");
+ const [first,last]=audience.range;
+ return source+"Klasse "+first+(last===first?"":"–"+last)+(source?"":" · laut Titel");
+}
+function gradeLabel(grade){return gradeNames[grade]||("Klasse "+grade);}
+function topicMatches(row,channels,{search="",area="",sub="",channel="",selectedIds=null,grade=""}={}){
  const [i,,title,a,b,,summary]=row;
+ if(!matchesGrade(grade?audienceFor(row):null,grade))return false;
  if((selectedIds!==null&&!selectedIds.has(channels[i].id))||(channel!==""&&i!==Number(channel))||(area&&a!==area)||(sub&&b!==sub))return false;
  const text=normalizeTopic([title,a,b,summary??"",channels[i].name].join(" "));
  return normalizeTopic(search.trim()).split(/\s+/).every(word=>text.includes(word));
 }
-function topicPath(area="",sub=""){
+function topicPath(area="",sub="",grade=""){
  const p=new URLSearchParams();
  if(area){p.set("thema",area);if(sub)p.set("unterthema",sub);}
+ if(grade)p.set("klasse",grade);
  return "./themen.html"+(p.size?"?"+p:"");
 }
 function readTopicRoute(params,rows){
@@ -29,15 +82,16 @@ function channelPreference(raw,channels){
   return ids.length&&!valid.length?null:new Set(valid);
  }catch{return null;}
 }
-if(typeof module!=="undefined")module.exports={topicMatches,normalizeTopic,VIDEO_ID,topicPath,readTopicRoute,channelPreference};
+if(typeof module!=="undefined")module.exports={topicMatches,normalizeTopic,VIDEO_ID,topicPath,readTopicRoute,channelPreference,audienceFor,matchesGrade,normalizeGrade,audienceLabel};
 if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  const $=s=>document.querySelector(s),el=(tag,text,cls)=>Object.assign(document.createElement(tag),text?{textContent:text}:{},cls?{className:cls}:{});
- const search=$("#topic-search"),counter=$("#topic-count"),cards=$("#topic-videos"),more=$("#topic-more"),consent=$("#yt-thumbs");
- const consentKey="p4m3.ytVorschaubilder",channelKey="rechner4m3.themen.kanaele.v1",params=new URLSearchParams(location.search);
+ const search=$("#topic-search"),counter=$("#topic-count"),cards=$("#topic-videos"),more=$("#topic-more");
+ const grade=normalizeGrade(new URLSearchParams(location.search).get("klasse"));
+ const channelKey="rechner4m3.themen.kanaele.v1",params=new URLSearchParams(location.search);
  const directory=$("#topic-directory"),topicLinks=$("#topic-links"),results=$("#topic-results"),channelOptions=$("#topic-channel-options");
- const shareStatus=$("#topic-share-status"),shareFallback=$("#topic-share-fallback"),shareUrl=$("#topic-share-url"),emptyActions=$("#topic-empty-actions");
+ const emptyActions=$("#topic-empty-actions");
  let allow=false,channels=[],rows=[],visible=VIDEO_PAGE,selected=null,route={area:"",sub:"",missing:false};
- function allowFromStorage(){try{return localStorage.getItem(consentKey)==="ja";}catch{return allow;}}
+ try{allow=localStorage.getItem("p4m3.ytVorschaubilder")==="ja";}catch{}
  function loadSelection(){try{return channelPreference(localStorage.getItem(channelKey),channels);}catch{return selected;}}
  function link(text,url,external=true){
   const a=el("a",text);a.href=url;
@@ -70,6 +124,35 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   }
   updateChannelControls();
  }
+ function setupGrades(){
+  const box=$("#topic-grade-links"),choice=$("#topic-grade-choice"),sets=[
+   ["Alle Klassen",[""]],["Grundschule",["grundschule","1","2","3","4"]],
+   ["Sekundarstufe I",["unterstufe","5","6","mittelstufe","7","8","9","10"]],
+   ["Oberstufe & Studium",["oberstufe","11","12","13","studium"]],["Ohne Zuordnung",["offen"]]
+  ];
+  for(const [title,grades] of sets){
+   const group=el("div",null,"topic-grade-group"),caption=el("strong",title),line=el("div");
+   for(const g of grades){
+    const same=link(g?gradeLabel(g):"Alle Klassen",topicPath(route.area,route.sub,g),false);
+    if(g===grade)same.setAttribute("aria-current","true");
+    same.dataset.grade=g;line.append(same);
+   }
+   if(grades.length>1)group.append(caption);
+   group.append(line);box.append(group);
+  }
+  if(grade){
+   choice.hidden=false;choice.append(document.createTextNode("Ausgewählt: "+gradeLabel(grade)+" · "),
+    link("Alle Klassen anzeigen",topicPath(route.area,route.sub),false));
+   $("#topic-grade-settings").open=false;
+  }
+ }
+ function updateGradeLinks(){
+  $("#topic-grade-links").querySelectorAll("a").forEach(a=>{
+   const url=new URL(topicPath(route.area,route.sub,a.dataset.grade),location.href);
+   if(search.value.trim())url.searchParams.set("q",search.value.trim().slice(0,200));
+   a.href=url.href;
+  });
+ }
  function setupRoute(){
   route=readTopicRoute(params,rows);
   const title=route.sub||route.area,desc=$("#topics-description");
@@ -80,29 +163,26 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   if(!route.missing)desc.textContent=route.sub?"Lernvideos zu „"+route.sub+"“ im Thema „"+route.area+"“.":"Wähle ein Unterthema oder durchsuche alle Videos zu „"+route.area+"“.";
   $("#topic-search-label").textContent="In „"+title+"“ suchen";
   const crumb=$("#topics-crumb-current");
-  const parts=[link("Themen",topicPath(),false),el("span","›")];
-  if(route.sub)parts.push(link(route.area,topicPath(route.area),false),el("span","›"));
+  const parts=[link("Themen",topicPath("","",grade),false),el("span","›")];
+  if(route.sub)parts.push(link(route.area,topicPath(route.area,"",grade),false),el("span","›"));
   const current=el("span",title);current.setAttribute("aria-current","page");
   for(const element of parts)if(element.tagName==="SPAN")element.setAttribute("aria-hidden","true");
   crumb.replaceWith(...parts,current);
-  const share=$("#topic-share");share.hidden=false;
-  share.addEventListener("click",async()=>{
-   const address=new URL(topicPath(route.area,route.sub),location.href).href;
-   shareStatus.hidden=false;shareFallback.hidden=true;
-   try{await navigator.clipboard.writeText(address);shareStatus.textContent="Themenlink kopiert.";}
-   catch{shareStatus.textContent="Kopiere den Link aus dem markierten Feld.";shareUrl.value=address;shareFallback.hidden=false;shareUrl.focus();shareUrl.select();}
-  });
  }
+ window.addEventListener("rechner4m3:share",e=>{
+  if(!channels.length){e.detail.error="Die Themenliste wird noch geladen.";return;}
+  e.detail.url=new URL(topicPath(route.area,route.sub,grade),location.href).href;
+ });
  function renderDirectory(){
   if(route.sub)return;
   const scoped=route.area?rows.filter(v=>v[3]===route.area):rows;
-  const filtered=scoped.filter(v=>topicMatches(v,channels,{selectedIds:selected}));
+  const filtered=scoped.filter(v=>topicMatches(v,channels,{selectedIds:selected,grade}));
   const col=route.area?4:3;
-  const values=sortUnique(scoped.map(v=>v[col]));
+  const values=sortUnique((grade?filtered:scoped).map(v=>v[col]));
   const names=route.area?values:sortedAreas(values);
   const fragment=document.createDocumentFragment();
   for(const name of names){
-   const target=route.area?topicPath(route.area,name):topicPath(name);
+   const target=route.area?topicPath(route.area,name,grade):topicPath(name,"",grade);
    const count=filtered.filter(v=>v[col]===name).length;
    const a=link("",target,false);a.className="topic-directory-card";
    a.append(el("strong",name),el("span",count===1?"1 Video":count+" Videos"));
@@ -114,24 +194,26 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   }
   topicLinks.replaceChildren(fragment);
   $("#topic-directory-title").textContent=route.area?"Unterthemen":"Themen entdecken";
+  directory.dataset.hasTopics=String(!!names.length);
   directory.hidden=!names.length;
  }
  function show(reset=false){
   if(reset)visible=VIDEO_PAGE;
   if(!channels.length)return;
   const searching=!!search.value.trim();
-  directory.hidden=!!route.sub||(!route.area&&searching);
-  results.hidden=!(route.area||searching);
+  directory.hidden=!!route.sub||directory.dataset.hasTopics!=="true"||(!route.area&&searching);
+  results.hidden=!(route.area||searching||grade);
   if(results.hidden){cards.replaceChildren();more.hidden=true;return;}
-  const found=rows.filter(row=>topicMatches(row,channels,{search:search.value,area:route.area,sub:route.sub,selectedIds:selected}));
+  const found=rows.filter(row=>topicMatches(row,channels,{search:search.value,area:route.area,sub:route.sub,selectedIds:selected,grade}));
   counter.textContent=found.length ? "Zeige "+Math.min(visible,found.length)+" von "+found.length+(found.length===1?" Video":" Videos") : "Keine Videos für diese Auswahl gefunden.";
   emptyActions.replaceChildren();emptyActions.hidden=found.length>0;
   if(!found.length){
    if(selected!==null){
     const all=el("button","Mit allen Kanälen suchen");all.type="button";all.addEventListener("click",()=>{setChannels(null);search.focus();});emptyActions.append(all);
    }
+   if(grade)emptyActions.append(link("Alle Klassen anzeigen",topicPath(route.area,route.sub),false));
    if(route.area&&searching){
-    const url=new URL(topicPath(),location.href);url.searchParams.set("q",search.value);
+    const url=new URL(topicPath("","",grade),location.href);url.searchParams.set("q",search.value);
     emptyActions.append(link("In allen Themen suchen",url.href,false));
    }
   }
@@ -143,22 +225,19 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
     preview.setAttribute("aria-label",title+" auf YouTube");img.src="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg";preview.append(img);c.append(preview);
    }
    const body=el("div",null,"topic-card-body"),h=el("h3");h.append(link(title,url));
-   const tag=el("p",null,"topic-tag");tag.append(link(a,topicPath(a),false),document.createTextNode(" › "),link(b,topicPath(a,b),false));
-   body.append(el("p",ch.name,"topic-by"),h,tag);
+   const tag=el("p",null,"topic-tag");tag.append(link(a,topicPath(a,"",grade),false),document.createTextNode(" › "),link(b,topicPath(a,b,grade),false));
+   body.append(el("p",ch.name,"topic-by"),h,tag,el("p",audienceLabel(audienceFor([i,id,title,a,b,basis,summary])),"topic-audience"));
    if(summary)body.append(el("p",summary,"topic-summary"));
    body.append(el("p",basis==="archiv"?"Aus der öffentlichen Uploadliste":basis==="übersicht"?"Aus der Übersicht des Kanals":basis==="playlist"?"Aus der Playlist des Kanals":"Aus YouTube-Angaben eingeordnet","topic-basis"));
    c.append(body);fragment.append(c);
   }
   cards.replaceChildren(fragment);more.hidden=found.length<=visible;
  }
- function updateConsent(){consent.setAttribute("aria-pressed",String(allow));consent.textContent="YouTube-Vorschaubilder: "+(allow?"an":"aus");show();}
- allow=allowFromStorage();updateConsent();
- consent.addEventListener("click",()=>{allow=!allow;try{localStorage.setItem(consentKey,allow?"ja":"nein");}catch{}updateConsent();});
+ window.addEventListener("rechner4m3:thumbnails",e=>{allow=e.detail.enabled;show();});
  window.addEventListener("storage",e=>{
-  if(e.key===consentKey||e.key===null){allow=allowFromStorage();updateConsent();}
   if(channels.length&&(e.key===channelKey||e.key===null)){selected=loadSelection();updateChannelControls();renderDirectory();show(true);}
  });
- search.addEventListener("input",()=>show(true));
+ search.addEventListener("input",()=>{updateGradeLinks();show(true);});
  $("#topic-all-channels").addEventListener("click",()=>setChannels(null));
  more.addEventListener("click",()=>{visible+=VIDEO_PAGE;show();});
  const read=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json();};
@@ -167,7 +246,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   selected=loadSelection();
   const old=params.get("kanal");
   if(old!==null&&/^\d+$/.test(old)&&channels[Number(old)])selected=new Set([channels[Number(old)].id]);
-  setupRoute();setupChannelControls();search.value=(params.get("q")||"").slice(0,200);
+  setupRoute();setupChannelControls();search.value=(params.get("q")||"").slice(0,200);setupGrades();updateGradeLinks();
   const channelBox=$("#topic-channels");
   for(let i=0;i<channels.length;i++){
    const ch=channels[i],li=el("li");

@@ -93,8 +93,8 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  const $=s=>document.querySelector(s),el=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
  const canvas=$("#graph-canvas"),ctx=canvas.getContext("2d"),panel=$("#function-panel"),list=$("#function-list"),points=$("#point-list"),add=$("#add-function"),angles=$("#angle-mode");
  const colors=["#83eccf","#ffc37d","#aebeff","#ff9bb5","#e5e389","#9cdbff","#ddbaff","#ffb5a9"],names=["f","g","h","p","q","r","s","t"],key="rechner4m3.graph.v1";
- let rows,degrees,shared,activeInput=null,textKeyboard=false,shareAttempt=0;
- const shareBox=$("#graph-share"),shareField=$("#graph-share-url"),shareStatus=$("#share-status"),sharedNote=$("#shared-graph-note");
+ let rows,degrees,shared,activeInput=null,textKeyboard=false;
+ const sharedNote=$("#shared-graph-note");
  const touchMode=window.matchMedia("(pointer: coarse)");
  function readGraph(){
   shared=sharedGraph(location.hash);
@@ -107,11 +107,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  let view={x:0,y:0,zoom:1},fns=[],marks=[],selected=null,drag=null,job,timer;
  const graphFormat=new Intl.NumberFormat("de-DE",{maximumSignificantDigits:6,useGrouping:false});
  const num=x=>Math.abs(x)<1e-7?"0":graphFormat.format(x);
- function invalidateLink(){
-  shareAttempt++;shareBox.hidden=true;shareStatus.hidden=true;
- }
  const save=()=>{
-  invalidateLink();
   if(!shared)try{localStorage.setItem(key,JSON.stringify({rows,degrees}));}catch{}
  };
  const pad=el("div","graph-keypad"),padHead=el("div","graph-pad-head"),padTitle=el("span"),native=el("button"),closePad=el("button");
@@ -173,24 +169,17 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  closePad.addEventListener("click",()=>hidePad(true));
  if(typeof touchMode.addEventListener==="function")touchMode.addEventListener("change",setInputMode);
  list.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeInput){e.preventDefault();hidePad(true);}});
- $("#share-graph").addEventListener("click",async()=>{
+ window.addEventListener("rechner4m3:share",e=>{
   if(!fns.length||rows.filter(v=>v.trim()).length!==fns.length){
-   shareBox.hidden=true;shareStatus.hidden=false;shareStatus.textContent="Gib mindestens eine gültige Funktion ein und korrigiere fehlerhafte Felder.";return;
+   e.detail.error="Gib mindestens eine gültige Funktion ein und korrigiere fehlerhafte Felder.";return;
   }
-  const id=++shareAttempt,url=graphLink(location.href,rows,degrees);
-  shareField.value=url;shareBox.hidden=false;shareStatus.hidden=false;shareStatus.textContent="Link zu allen Funktionen erstellt.";
-  try{
-   await navigator.clipboard.writeText(url);
-   if(id===shareAttempt)shareStatus.textContent="Link zu allen Funktionen kopiert.";
-  }catch{
-   if(id===shareAttempt){shareStatus.textContent="Kopiere den Link aus dem markierten Feld.";shareField.focus();shareField.select();}
-  }
+  e.detail.url=graphLink(location.href,rows,degrees);
+  e.detail.title="Funktionen · Rechner4M3";
  });
- shareField.addEventListener("click",()=>shareField.select());
  $("#own-functions").addEventListener("click",e=>{
-  e.preventDefault();const url=new URL(location.href);url.hash="";history.replaceState(null,"",url);readGraph();invalidateLink();renderRows();$("#share-graph").focus();
+  e.preventDefault();const url=new URL(location.href);url.hash="";history.replaceState(null,"",url);readGraph();renderRows();$("#share-page").focus();
  });
- window.addEventListener("hashchange",()=>{readGraph();invalidateLink();renderRows();});
+ window.addEventListener("hashchange",()=>{readGraph();renderRows();});
  function compileRows(){
   fns=[];selected=null;
   [...list.children].forEach((row,i)=>{

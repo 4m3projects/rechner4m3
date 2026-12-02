@@ -1,15 +1,14 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Lernvideos aus ausgewählten Mathe-Kanälen, nach Themen sortiert."><title>Themen · Rechner4M3</title><link rel="stylesheet" href="./style.css"><script defer src="./rechner.js"></script><script defer src="./themen.js"></script></head>
 <body class="topics-page">
-<div class="rechner-sticky"><header class="rechner-header"><a class="brand" href="./">Rechner<span>4M3</span></a><nav aria-label="Rechneransichten"><a href="./#rechner">Rechner</a><a href="./#wissenschaft">Wissenschaftsrechner</a><a href="./graph.html">Graph</a><a href="./themen.html" aria-current="page">Themen</a></nav><a class="tools-link" href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a></header>
+<div class="rechner-sticky"><header class="rechner-header"><div class="rechner-brand-group"><a class="brand" href="./">Rechner<span>4M3</span></a><button class="header-action share-trigger" type="button" id="share-page" aria-label="Teilen" title="Link teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.2 10.7l7.6-4.4m-7.6 7l7.6 4.4"/></svg></button><button class="header-action yt-trigger" type="button" id="yt-thumbs" aria-label="YouTube-Vorschaubilder" aria-pressed="false" title="YouTube-Vorschaubilder ein- oder ausschalten"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#101b28"/></svg><span id="yt-thumbs-state" aria-hidden="true">Aus</span></button></div><nav aria-label="Rechneransichten"><a href="./#rechner">Rechner</a><a href="./#wissenschaft">Wissenschaftsrechner</a><a href="./graph.html">Graph</a><a href="./themen.html" aria-current="page">Themen</a></nav><a class="tools-link" href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a></header>
 <nav class="crumb" aria-label="Brotkrümelnavigation"><a href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a><span aria-hidden="true">›</span><a href="./">Rechner4M3</a><span aria-hidden="true">›</span><span aria-current="page" id="topics-crumb-current">Themen</span></nav></div>
 <main class="topics-main" id="topics-root">
 <section class="topics-intro" aria-labelledby="topics-title"><p class="eyebrow">RECHNER4M3 · MATHEMATIK VERSTEHEN</p>
 <h1 id="topics-title">Mathe-Themen</h1>
 <p id="topics-description">Wähle ein Mathethema oder suche im ganzen Katalog. Die Videos bleiben bei ihren Urhebern auf YouTube.</p>
-<div class="topic-actions"><button id="topic-share" type="button" hidden>Themenlink kopieren</button><button type="button" id="yt-thumbs" aria-pressed="false">YouTube-Vorschaubilder: aus</button><a href="https://github.com/4m3projects/rechner4m3/issues/new?template=kanalvorschlag.yml" target="_blank" rel="noopener noreferrer">Kanal auf GitHub vorschlagen ↗</a></div>
+<div class="topic-actions"><a href="https://github.com/4m3projects/rechner4m3/issues/new?template=kanalvorschlag.yml" target="_blank" rel="noopener noreferrer">Kanal auf GitHub vorschlagen ↗</a></div>
 <p class="graph-help">Vorschaubilder werden nur mit deiner Freigabe von YouTube geladen. Videotitel führen zu YouTube, es startet nichts automatisch.</p>
-<p id="topic-share-status" class="graph-help" role="status" hidden></p><label id="topic-share-fallback" class="topic-input-label" hidden>Themenlink<input id="topic-share-url" type="url" readonly></label>
 <details class="topic-channels"><summary>Freigegebene Kanäle und Erfassungsstand</summary><ul id="topic-channels"></ul></details>
 </section>
 <section class="topic-filters topic-preferences" aria-label="Lernvideos suchen und Kanäle auswählen">
@@ -19,6 +18,13 @@
 <fieldset id="topic-channel-options"><legend>Kanäle für Suche und Themen</legend></fieldset>
 <div class="topic-actions"><button id="topic-all-channels" type="button">Alle Kanäle auswählen</button><p class="graph-help">Deine Auswahl bleibt in diesem Browser gespeichert.</p></div>
 </details>
+</section>
+<section class="topic-results topic-grade-panel" aria-labelledby="topic-grades-title">
+<h2 id="topic-grades-title">Nach Klasse entdecken</h2>
+<p id="topic-grade-choice" class="graph-help" hidden></p>
+<details id="topic-grade-settings"><summary>Klasse oder Schulstufe wählen</summary><div id="topic-grade-links"></div></details>
+<p class="graph-help">Klassenbereiche sind eine Orientierung. Der Stoff kann je nach Schulform und Bundesland abweichen.</p>
+<details class="topic-grade-sources"><summary>Wie wird eingeordnet?</summary><p class="graph-help">Eine Klasse im Videotitel hat Vorrang. Sonst nutzen wir bei klaren Themen Richtwerte aus dem <a href="https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/1_2/mathematik" target="_blank" rel="noopener noreferrer">Grundschullehrplan (Bayern)</a> und aus den NRW-Kernlehrplänen für <a href="https://www.schulentwicklung.nrw.de/lehrplaene/lehrplan/45/rs_mathematik.pdf#page=33" target="_blank" rel="noopener noreferrer">Sekundarstufe I</a> und <a href="https://www.schulentwicklung.nrw.de/lehrplaene/upload/klp_SII/m/KLP_GOSt_Mathematik.pdf#page=25" target="_blank" rel="noopener noreferrer">Oberstufe</a>. Uneindeutige Videos bleiben ohne Zuordnung.</p></details>
 </section>
 <nav id="topic-directory" class="topic-results" aria-labelledby="topic-directory-title" hidden><h2 id="topic-directory-title">Themen entdecken</h2><div id="topic-links" class="topic-directory-grid"></div></nav>
 <section id="topic-results" class="topic-results" aria-labelledby="topic-result-title"><h2 id="topic-result-title">Lernvideos</h2><p id="topic-count" role="status">Die Liste wird geladen …</p><p id="topic-empty-actions" hidden></p><div id="topic-videos" class="topic-cards"></div><button type="button" id="topic-more" hidden>Weitere Videos anzeigen</button>

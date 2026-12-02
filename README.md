@@ -29,3 +29,7 @@ Klick oder Tipp auf ein Funktionsfeld öffnet die Mathe-Tastatur darunter. Auf d
 Der Workflow **Mathe-Kanalinventar** listet mit dem GitHub-Secret `YOUTUBE_DATA_API_KEY` die öffentlichen Uploads der Whitelist über die YouTube Data API auf. Das Resultat ist ein kurzlebiges Kandidatenartefakt, keine Veröffentlichung. Ohne Schlüssel überspringt der Workflow den Abruf. Eine KI prüft beim Nachpflegen, welche Kandidaten mathematisch relevant sind, und ergänzt belegte Themen und Kurztexte; die Anfangsliste hat außerhalb des ausdrücklich vollständigen Archivs keine Vollständigkeitsgarantie.
 
 Themen und Unterthemen sind direkt verlinkbar (z. B. `themen.html?thema=Funktionen&unterthema=Lineare+Funktionen`). Die Kanalauswahl erlaubt mehrere Kanäle und wird lokal nach stabilen Kanal-IDs gespeichert; sie ist nicht Teil des geteilten Links.
+
+**Nach Klasse entdecken** filtert zusätzlich nach Jahrgang oder Schulstufe. Videotitel mit Klassenangabe haben Vorrang; Klassenbereiche aus dem Thema sind nur Richtwerte anhand der verlinkten Lehrpläne, keine Beurteilung einer individuellen Klasse.
+
+Der Kopfbereich steuert die YouTube-Vorschaubilder zentral. Das Teilen-Symbol verwendet, wenn vorhanden, den Systemdialog des Geräts; andernfalls gibt es eine Auswahl zum Kopieren oder Öffnen von WhatsApp. Die Graph-Ansicht teilt dabei die Funktionsliste, Themenseiten teilen ihre Themen- und Klassenadresse ohne persönliche Kanalfavoriten.
