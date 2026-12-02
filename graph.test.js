@@ -78,3 +78,14 @@ test("Zoomgrenzen bleiben auch bei großen Gesten erhalten",()=>{
  assert.equal(zoomViewAt(v,200,200,1e9,p).zoom,300);
  assert.equal(zoomViewAt(v,200,200,1e-9,p).zoom,.02);
 });
+
+test("Variable x und der sichtbare Malpunkt werden unterschiedlich ausgewertet",()=>{
+ const {keyEdit}=require("./graph.js");
+ let a=keyEdit("",0,0,"insert","x");
+ a=keyEdit(a.value,a.start,a.end,"insert","²");
+ assert.equal(a.value,"x²");
+ assert.equal(parseFunction(a.value).fn(3),9);
+ assert.equal(parseFunction("2·x²").fn(3),18);
+ assert.equal(parseFunction("2×x²").fn(3),18);
+ assert.throws(()=>parseFunction("×²"),/Taste „x“/);
+});

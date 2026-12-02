@@ -4,7 +4,8 @@ function parseFunction(text, fallback="f", degrees=false){
  const left=text.match(/^\s*(?:([a-z][a-z0-9_]*)\s*\(\s*x\s*\)|(y))\s*=\s*/i);
  const expr=left ? text.slice(left[0].length) : text;
  if(/\bans\b/i.test(expr))throw Error("Verwende x anstelle von Ans.");
- const formula=parser(expr,{variable:true});
+ if(/^\s*[·×*]/u.test(expr))throw Error("Eine Multiplikation braucht links einen Wert. Für x wähle die Taste „x“, nicht „·“.");
+ const formula=parser(expr.replace(/·/g,"*"),{variable:true});
  return {name:left?.[1]||left?.[2]||fallback,expr,fn:x=>{
   try{return formula({x,degrees});}catch{return NaN;}
  }};
@@ -124,11 +125,11 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  padTitle.textContent="Mathe-Tastatur";native.type=closePad.type="button";closePad.textContent="Schließen";
  padHead.append(padTitle,native,closePad);pad.append(padHead);
  const basic=[
-  ["7"],["8"],["9"],["÷","insert","÷","Geteilt"],["x","insert","x","Variable x"],
-  ["4"],["5"],["6"],["×","insert","×","Mal"],["x²","insert","²","Quadrieren"],
-  ["1"],["2"],["3"],["−","insert","−","Minus"],["xʸ","wrap","^","Potenz"],
-  ["0"],[","],["("],[")"],["+"],
-  ["←","left","","Cursor nach links"],["→","right","","Cursor nach rechts"],["⌫","back","","Zeichen löschen"],["C","clear","","Funktion leeren"]
+  ["x","insert","x","Variable x"],["x²","insert","²","Quadrieren"],["xʸ","wrap","^","Potenz"],["C","clear","","Funktion leeren"],["⌫","back","","Zeichen löschen"],
+  ["7"],["8"],["9"],["÷","insert","÷","Geteilt"],["←","left","","Cursor nach links"],
+  ["4"],["5"],["6"],["·","insert","·","Mal"],["→","right","","Cursor nach rechts"],
+  ["1"],["2"],["3"],["−","insert","−","Minus"],["(","insert","(","Klammer auf"],
+  ["0","insert","0",null,true],[",","insert",",","Dezimalkomma"],["+","insert","+","Plus"],[")","insert",")","Klammer zu"]
  ];
  const scientific=[
   ["sin","wrap","sin","Sinus"],["cos","wrap","cos","Kosinus"],["tan","wrap","tan","Tangens"],["√","wrap","sqrt","Quadratwurzel"],["|x|","wrap","abs","Betrag"],
@@ -136,8 +137,8 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  ];
  function keyGroup(keys){
   const grid=el("div","graph-pad-keys");
-  keys.forEach(([label,action="insert",arg=label,description])=>{
-   const b=el("button");b.type="button";b.textContent=label;b.dataset.mathKey=action;if(description)b.setAttribute("aria-label",description);
+  keys.forEach(([label,action="insert",arg=label,description,wide])=>{
+   const b=el("button");b.type="button";b.textContent=label;b.dataset.mathKey=action;if(wide)b.classList.add("graph-pad-wide");if(description){b.setAttribute("aria-label",description);b.title=description;}
    b.addEventListener("click",()=>{
     if(!activeInput)return;
     const input=activeInput,{value,start,end}=keyEdit(input.value,input.selectionStart,input.selectionEnd,action,arg);

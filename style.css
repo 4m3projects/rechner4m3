@@ -127,3 +127,4 @@ main{grid-template-rows:auto auto}
 .history-heading{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
 #clear-history{min-height:44px;padding:.3rem .6rem;font-size:.85rem}
 #confirm-clear-history{color:#ffb5a9}
+.graph-pad-keys .graph-pad-wide{grid-column:span 2}
