@@ -128,3 +128,6 @@ main{grid-template-rows:auto auto}
 #clear-history{min-height:44px;padding:.3rem .6rem;font-size:.85rem}
 #confirm-clear-history{color:#ffb5a9}
 .graph-pad-keys .graph-pad-wide{grid-column:span 2}
+
+.topic-selection-actions{display:inline-flex;flex-wrap:wrap;gap:.4rem}
+.topic-selection-actions [aria-disabled=true]{opacity:.55;cursor:default}
