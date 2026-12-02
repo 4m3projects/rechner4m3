@@ -44,3 +44,52 @@ test("EZB-Parser übernimmt einen vollständigen, datierten Stand",async()=>{
  assert.deepEqual(parseEcb(xml).rates,data.rates);
  assert.throws(()=>parseEcb('<html>unavailable</html>'));
 });
+
+test("p-q-Formel: zwei, eine oder keine reelle Lösung; kleiner Wert bleibt stabil",()=>{
+ const {solvePQ}=require("./umrechner");
+ assert.deepEqual(solvePQ(-5,6),{d:.25,roots:[2,3]});
+ assert.deepEqual(solvePQ(4,4).roots,[-2]);
+ assert.deepEqual(solvePQ(0,1).roots,[]);
+ assert.equal(solvePQ(1e20,1).roots[1],-1e-20);
+});
+test("Geometrie: Kreis, Dreieck, Zylinder und Pythagoras vorwärts und rückwärts",()=>{
+ assert.ok(Math.abs(solve("circleArea","r",{A:Math.PI*25})-5)<1e-12);
+ assert.ok(Math.abs(solve("circleCirc","U",{r:5})-10*Math.PI)<1e-12);
+ assert.equal(solve("circleDiameter","d",{r:5}),10);
+ assert.equal(solve("triangle","A",{g:6,h:4}),12);
+ assert.ok(Math.abs(solve("cylinder","h",{r:5,V:50*Math.PI})-2)<1e-12);
+ assert.equal(solve("pythagoras","c",{a:3,b:4}),5);
+ assert.throws(()=>solve("pythagoras","a",{c:3,b:4}),/Hypotenuse/);
+ assert.throws(()=>solve("circleArea","A",{r:0}),/Radius/);
+});
+test("Zahlensysteme: exakt für große ganze Zahlen und ohne ungültige Ziffern",()=>{
+ const {readInteger}=require("./umrechner");
+ assert.equal(readInteger("101010",2),42n);
+ assert.equal(readInteger("−FF",16),-255n);
+ assert.equal(readInteger("9007199254740993",10),9007199254740993n);
+ assert.equal(readInteger("77",8),63n);
+ assert.equal(readInteger("",16),null);
+ assert.throws(()=>readInteger("102",2),/Ungültige Ziffer/);
+});
+test("Aussagenlogik: Wahrheitstabellen",()=>{
+ const {logicTable}=require("./umrechner");
+ assert.deepEqual(logicTable("not"),[[0,1],[1,0]]);
+ assert.deepEqual(logicTable("xor").map(r=>r[2]),[0,1,1,0]);
+ assert.deepEqual(logicTable("implies").map(r=>r[2]),[1,1,0,1]);
+ assert.deepEqual(logicTable("equiv").map(r=>r[2]),[1,0,0,1]);
+});
+test("Widerstände: Reihe, parallel, Kurzschluss und ungültiger Wert",()=>{
+ const {totalResistance}=require("./umrechner");
+ assert.equal(totalResistance("series",[100,220]),320);
+ assert.ok(Math.abs(totalResistance("parallel",[100,220])-68.75)<1e-12);
+ assert.equal(totalResistance("parallel",[100,100,100]),100/3);
+ assert.equal(totalResistance("parallel",[0,220]),0);
+ assert.throws(()=>totalResistance("series",[-1,220]),/nichtnegative/);
+});
+test("Formel-Videoverweise verwenden gültige, eindeutige IDs",()=>{
+ const {formulaVideoIds}=require("./umrechner");
+ for(const ids of Object.values(formulaVideoIds)){
+  assert.equal(new Set(ids).size,ids.length);
+  assert.ok(ids.every(id=>/^[\w-]{11}$/.test(id)));
+ }
+});

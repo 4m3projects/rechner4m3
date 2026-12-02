@@ -93,3 +93,27 @@ main{grid-template-rows:auto auto}
 .topic-channel-card .topic-channel-choice:has(:checked){color:var(--mint);background:var(--op)}
 .topic-channel-choice input{width:1.08rem;height:1.08rem;margin:0;accent-color:var(--mint)}
 .topic-channel-directory .topic-actions button{min-height:44px}
+
+#formula-steps{white-space:pre-line}
+#formula-result,#formula-steps,.base-results dd{overflow-wrap:anywhere}
+.formula-videos{margin:1rem 0}.formula-videos h3{margin:.25rem 0 .6rem}
+.formula-videos .topic-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+#fermat-note{border-top:1px solid var(--line);margin-top:1rem;padding-top:.45rem}
+#fermat-note summary{cursor:pointer;color:var(--mint);padding:.6rem 0}
+.it-tool{margin-top:1rem;border-top:1px solid var(--line)}
+.base-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.55rem}
+.base-results>div{border:1px solid var(--line);background:var(--bg);border-radius:.5rem;padding:.55rem;min-width:0}
+.base-results dt{font-weight:700;color:var(--mint)}.base-results dd{margin:.3rem 0 0;font-family:ui-monospace,monospace}
+#base-error:not(:empty){color:#ffb5a9}
+.logic-table{border-collapse:collapse;width:min(100%,28rem);text-align:center}
+.logic-table caption{text-align:left;color:var(--muted);padding:.4rem 0}
+.logic-table td,.logic-table th{border:1px solid var(--line);padding:.4rem}
+.logic-table tr.is-current{background:var(--op);color:var(--mint);font-weight:700}
+.formula-figure{width:min(100%,32rem);margin:.7rem 0 1rem;padding:.6rem;border:1px solid var(--line);border-radius:.65rem;background:var(--bg);color:var(--mint)}
+.formula-figure svg{width:100%;height:auto;display:block}
+.formula-figure figcaption{font-size:.82rem;color:var(--muted);margin-top:.3rem}
+.circuit-nav button,.circuit-inputs button{min-height:44px;padding:.3rem .6rem}
+.circuit-nav button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:var(--op)}
+.circuit-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem}
+.circuit-inputs>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.35rem}
+.formula-videos .formula-thumb img{width:100%;height:100%;object-fit:cover}

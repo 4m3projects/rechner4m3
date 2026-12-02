@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Einheiten und Währungen umrechnen sowie Formeln nach einer gesuchten Größe auflösen."><title>Umrechner · Rechner4M3</title><link rel="stylesheet" href="./style.css"><script defer src="./rechner.js"></script><script defer src="./umrechner.js"></script></head><body class="converter-page">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Einheiten, Währungen und Zahlensysteme umrechnen. Mit Formeln für Mathe, Physik und Wirtschaft sowie einem Logikrechner."><title>Umrechner · Rechner4M3</title><link rel="stylesheet" href="./style.css?v=mathe-informatik"><script defer src="./rechner.js"></script><script defer src="./umrechner.js?v=mathe-informatik"></script></head><body class="converter-page">
 <div class="rechner-sticky"><header class="rechner-header"><a class="brand" href="./">Rechner<span>4M3</span></a><nav aria-label="Rechneransichten"><a href="./">Rechner</a><a href="./graph.html">Graph</a><a href="./themen.html">Themen</a><a href="./umrechner.html" aria-current="page">Umrechner</a></nav><div class="rechner-tools-group"><button class="header-action share-trigger" type="button" id="share-page" aria-label="Teilen" title="Link teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.2 10.7l7.6-4.4m-7.6 7l7.6 4.4"/></svg></button><button class="header-action yt-trigger" type="button" id="yt-thumbs" aria-label="YouTube-Vorschaubilder" aria-pressed="false" title="YouTube-Vorschaubilder ein- oder ausschalten"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#101b28"/></svg><span id="yt-thumbs-state" aria-hidden="true">Aus</span></button><a class="tools-link" href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a></div></header>
 <nav class="crumb" aria-label="Brotkrümelnavigation"><a href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a><span aria-hidden="true">›</span><a href="./">Rechner4M3</a><span aria-hidden="true">›</span><span id="converter-crumb" aria-current="page">Umrechner</span></nav></div>
 <main id="converter" class="converter-main">
-<section class="converter-head" aria-labelledby="convert-title"><p class="eyebrow">RECHNER4M3 · ALLTAG UND UNTERRICHT</p><h1 id="convert-title">Umrechner</h1><p>Rechne Einheiten und Währungen um oder löse eine Formel nach der gesuchten Größe auf.</p>
-<nav class="convert-nav" aria-label="Bereiche des Umrechners"><a href="./umrechner.html?bereich=einheiten" data-convert-view="einheiten">Einheiten</a><a href="./umrechner.html?bereich=waehrungen" data-convert-view="waehrungen">Währungen</a><a href="./umrechner.html?bereich=formeln" data-convert-view="formeln">Formeln</a></nav></section>
+<section class="converter-head" aria-labelledby="convert-title"><p class="eyebrow">RECHNER4M3 · ALLTAG UND UNTERRICHT</p><h1 id="convert-title">Umrechner</h1><p>Rechne Einheiten, Währungen oder Zahlensysteme um. Löse Formeln und prüfe logische Verknüpfungen.</p>
+<nav class="convert-nav" aria-label="Bereiche des Umrechners"><a href="./umrechner.html?bereich=einheiten" data-convert-view="einheiten">Einheiten</a><a href="./umrechner.html?bereich=waehrungen" data-convert-view="waehrungen">Währungen</a><a href="./umrechner.html?bereich=formeln" data-convert-view="formeln">Formeln</a><a href="./umrechner.html?bereich=informatik" data-convert-view="informatik">Informatik</a></nav></section>
 <section class="converter-panel" id="units-view" aria-labelledby="unit-title">
 <h2 id="unit-title">Einheiten umrechnen</h2>
 <div class="convert-grid"><label>Größe<select id="unit-category"></select></label><label>Wert<input type="text" inputmode="decimal" id="unit-value" value="1" autocomplete="off"></label>
@@ -22,8 +22,37 @@
 </section>
 <section class="converter-panel" id="formula-view" aria-labelledby="formula-title" hidden>
 <h2 id="formula-title">Formelrechner</h2>
-<div class="convert-grid"><label>Bereich<select id="formula-group"></select></label><label>Formel<select id="formula-type"></select></label><label>Gesucht<select id="formula-target"></select></label></div>
+<div class="convert-grid"><label>Bereich<select id="formula-group"></select></label><label>Formel<select id="formula-type"></select></label><label id="formula-target-label">Gesucht<select id="formula-target"></select></label></div>
 <p class="convert-equation" id="formula-equation"></p><p class="graph-help" id="formula-context"></p>
 <div class="convert-grid" id="formula-fields"></div><output class="convert-result" id="formula-result" aria-live="polite"></output>
-</section></main>
+<p class="graph-help" id="formula-steps"></p>
+<figure id="formula-illustration" class="formula-figure" hidden><div id="formula-illustration-art"></div><figcaption id="formula-illustration-caption"></figcaption></figure>
+<section id="circuit-tool" hidden aria-labelledby="circuit-title">
+<h3 id="circuit-title">Schaltung ausprobieren</h3>
+<div class="convert-nav circuit-nav" role="group" aria-label="Schaltungstyp"><button type="button" data-circuit="series" aria-pressed="true">In Reihe</button><button type="button" data-circuit="parallel" aria-pressed="false">Parallel</button></div>
+<p class="graph-help" id="circuit-help"></p>
+<figure class="formula-figure"><div id="circuit-drawing"></div><figcaption>Schaltbild für ideale Widerstände. Keine Spannungsquelle angeschlossen.</figcaption></figure>
+<div id="circuit-inputs" class="circuit-inputs"></div>
+<button type="button" class="convert-swap" id="circuit-add">+ Widerstand hinzufügen</button>
+<output class="convert-result" id="circuit-result" aria-live="polite"></output>
+<p class="graph-help" id="circuit-check"></p>
+</section>
+<aside id="formula-videos" aria-labelledby="formula-video-title" class="formula-videos" hidden><h3 id="formula-video-title">Passende Lernvideos</h3><div id="formula-video-list" class="topic-cards"></div><p class="graph-help">Ein Video öffnet YouTube in einem neuen Tab. Vorschaubilder sind optional.</p></aside>
+<details id="fermat-note" hidden><summary>Wissen: Der große Satz von Fermat</summary><p>Für ganze Exponenten n &gt; 2 hat xⁿ + yⁿ = zⁿ keine Lösung in positiven ganzen Zahlen. Für n = 2 gibt es dagegen Lösungen, etwa 3² + 4² = 5². Die ehemalige Vermutung ist bewiesen. Sie ist keine Rechenformel, mit der man einen unbekannten Wert bestimmt.</p></details>
+</section>
+<section class="converter-panel" id="informatics-view" aria-labelledby="informatics-title" hidden>
+<h2 id="informatics-title">Informatik</h2>
+<nav class="convert-nav" aria-label="Informatikwerkzeuge"><a data-it-view="zahlensysteme" href="?bereich=informatik&amp;werkzeug=zahlensysteme">Zahlensysteme</a><a data-it-view="logik" href="?bereich=informatik&amp;werkzeug=logik">Logik</a></nav>
+<section id="bases-tool" class="it-tool" aria-labelledby="bases-title">
+<h3 id="bases-title">Zahlensysteme umrechnen</h3>
+<div class="convert-grid"><label>Eingabesystem<select id="base-from"></select></label><label>Ganze Zahl<input id="base-value" maxlength="258" spellcheck="false" autocomplete="off" value="101010"></label></div>
+<p class="graph-help">Bis zu 256 Ziffern, auch mit Minuszeichen. Keine Brüche und keine Zweierkomplement-Darstellung.</p>
+<output class="graph-help" id="base-error" role="status"></output><dl id="base-results" class="base-results"></dl>
+</section>
+<section id="logic-tool" class="it-tool" aria-labelledby="logic-title" hidden>
+<h3 id="logic-title">Aussagenlogik</h3>
+<div class="convert-grid"><label>Verknüpfung<select id="logic-op"></select></label><label>A<select id="logic-a"><option value="0">0 · falsch</option><option value="1" selected>1 · wahr</option></select></label><label id="logic-b-label">B<select id="logic-b"><option value="0" selected>0 · falsch</option><option value="1">1 · wahr</option></select></label></div>
+<output class="convert-result" id="logic-result" aria-live="polite"></output>
+<table id="logic-table" class="logic-table"><caption>Wahrheitstabelle</caption><thead></thead><tbody></tbody></table>
+</section></section></main>
 <footer><span>Umrechnung im Browser · Rechner4M3</span></footer></body></html>
