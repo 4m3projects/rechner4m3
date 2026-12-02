@@ -36,6 +36,35 @@ function format(value){
  if(Math.abs(value)>=1e14||Math.abs(value)<1e-10)return Number(value.toPrecision(14)).toExponential().replace(".",",");
  return numberFormat.format(value);
 }
+// Keep the regular click for taps and keyboard activation; repeat only while a pointer is held.
+function repeatBackspace(button,deleteOnce,getTarget=()=>button){
+ let pointer=null,timer=null,suppressClick=false;
+ function stop(e){
+  if(e?.pointerId!==undefined&&e.pointerId!==pointer?.id)return;
+  clearTimeout(timer);timer=null;pointer=null;
+ }
+ function tick(){
+  if(!pointer||button.isConnected===false||getTarget()!==pointer.target){stop();return;}
+  suppressClick=true;
+  if(deleteOnce())timer=setTimeout(tick,85);
+ }
+ button.addEventListener("pointerdown",e=>{
+  if(!e.isPrimary||e.button!==0||pointer)return;
+  const target=getTarget();if(!target)return;
+  suppressClick=false;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,target};
+  try{button.setPointerCapture?.(e.pointerId);}catch{}
+  timer=setTimeout(tick,360);
+ });
+ button.addEventListener("pointermove",e=>{
+  if(e.pointerId===pointer?.id&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>18){suppressClick=true;stop(e);}
+ });
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(type,stop);
+ window.addEventListener?.("blur",()=>stop());
+ button.addEventListener("contextmenu",e=>e.preventDefault());
+ button.addEventListener("click",e=>{
+  if(suppressClick&&(e.detail>0||e.pointerType)){e.preventDefault();e.stopImmediatePropagation();}
+ },true);
+}
 if(typeof module!=="undefined")module.exports={compile,evaluate,format};
 if(typeof document!=="undefined"&&typeof ResizeObserver==="function"){
  const top=document.querySelector(".rechner-sticky");
@@ -153,6 +182,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  }
  for(const [parent,defs] of [[standard,keys],[science,sci]])for(const [label,value,aria,cls] of defs){
    const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.key=value;if(aria)b.setAttribute("aria-label",aria);if(cls)b.className=cls;parent.append(b);
+   if(value==="delete")repeatBackspace(b,()=>{const before=input.value;act("delete");return input.value!==before;});
  }
  for(const p of [standard,science]){
    p.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&document.activeElement===input&&e.target.closest("button"))e.preventDefault();});

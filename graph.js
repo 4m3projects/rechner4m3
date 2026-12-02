@@ -166,14 +166,17 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   const grid=el("div","graph-pad-keys");
   keys.forEach(([label,action="insert",arg=label,description,wide])=>{
    const b=el("button");b.type="button";b.textContent=label;b.dataset.mathKey=action;if(wide)b.classList.add("graph-pad-wide");if(description){b.setAttribute("aria-label",description);b.title=description;}
-   b.addEventListener("click",()=>{
-    if(!activeInput)return;
+   function apply(){
+    if(!activeInput)return false;
     const input=activeInput,{value,start,end}=keyEdit(input.value,input.selectionStart,input.selectionEnd,action,arg);
     const changed=value!==input.value;
     if(changed)input.value=value;
     input.setSelectionRange(start,end);
     if(changed)input.dispatchEvent(new Event("input",{bubbles:true}));
-   });
+    return changed;
+   }
+   if(action==="back")repeatBackspace(b,apply,()=>activeInput);
+   b.addEventListener("click",apply);
    grid.append(b);
   });
   return grid;
