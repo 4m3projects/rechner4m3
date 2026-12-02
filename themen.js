@@ -115,7 +115,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  function sortedAreas(values){return [...priority.filter(a=>values.includes(a)),...values.filter(a=>!priority.includes(a)&&a!=="Einordnung offen"),...values.filter(a=>a==="Einordnung offen")];}
  function updateChannelControls(){
   const n=selected?.size??channels.length;
-  $("#topic-channel-summary").textContent=selected===null?"Kanäle · alle "+channels.length:"Kanäle · "+n+" von "+channels.length+" ausgewählt";
+  $("#topic-channel-summary").textContent=selected===null?"Alle "+channels.length+" ausgewählt":n+" von "+channels.length+" ausgewählt";
   channelOptions.querySelectorAll("input").forEach(i=>i.checked=selected===null||selected.has(i.value));
  }
  function setChannels(ids){
@@ -124,16 +124,21 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   updateChannelControls();renderDirectory();show(true);
  }
  function setupChannelControls(){
-  for(const ch of channels){
+  channels.forEach((ch,i)=>{
+   const card=el("div",null,"topic-channel-card");
+   const a=link("",topicPath("","",grade,ch.handle.toLowerCase()),false);a.className="topic-directory-card";
+   const count=rows.filter(v=>v[0]===i&&matchesGrade(grade?audienceFor(v):null,grade)).length;
+   a.append(el("strong",ch.name),el("span",count===1?"1 Video":count+" Videos"));
+   if(ch.coverage)a.append(el("small",ch.coverage));
    const label=el("label",null,"topic-channel-choice"),input=el("input");
-   input.type="checkbox";input.value=ch.id;
+   input.type="checkbox";input.value=ch.id;input.setAttribute("aria-label",ch.name+" im Filter");
    input.addEventListener("change",()=>{
     const next=new Set(selected??channels.map(c=>c.id));
     if(input.checked)next.add(ch.id);else next.delete(ch.id);
     setChannels(next);
    });
-   label.append(input,el("span",ch.name));channelOptions.append(label);
-  }
+   label.append(input,el("span","Im Filter"));card.append(a,label);channelOptions.append(card);
+  });
   updateChannelControls();
  }
  function setupGrades(){
@@ -185,17 +190,10 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   crumb.replaceWith(...parts,current);
  }
  function setupChannelDirectory(){
-  const box=$("#topic-channel-directory"),items=$("#topic-channel-links");
-  box.hidden=!!activeChannel||!!route.area;
-  if(!box.hidden){
-   for(const ch of channels){
-    const a=link("",topicPath("","",grade,ch.handle.toLowerCase()),false);a.className="topic-directory-card";
-    const count=rows.filter(v=>channels[v[0]].id===ch.id&&matchesGrade(grade?audienceFor(v):null,grade)).length;
-    a.append(el("strong",ch.name),el("span",count===1?"1 Video":count+" Videos"));items.append(a);
-   }
-  }
+  const box=$("#topic-channel-directory");
+  box.hidden=!!activeChannel;
+  box.open=!route.area&&!grade&&!params.get("q")&&selected===null;
   if(activeChannel){
-   $("#topic-channel-settings").hidden=true;
    const scope=$("#topic-channel-scope");scope.hidden=false;
    scope.append(el("strong","Nur "+activeChannel.name),link("Alle Kanäle",topicPath(route.area,route.sub,grade),false));
    if(!route.sub)scope.append(link("Themen dieses Kanals","#topic-directory",false));
@@ -294,15 +292,8 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
    // Put the sorted upload list first; scrolling below it exposes topics.
    directory.before(results);
   }
-  const channelBox=$("#topic-channels");
-  for(let i=0;i<channels.length;i++){
-   const ch=channels[i],li=el("li");
-   li.append(link(ch.name,topicPath("","",grade,ch.handle.toLowerCase()),false),document.createTextNode(" · "+rows.filter(r=>r[0]===i).length+" Videos im Katalog"));
-   if(ch.coverage)li.append(document.createTextNode(" · "+ch.coverage));
-   channelBox.append(li);
-  }
   const date=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(catalog.stand+"T00:00:00Z"));
-  channelBox.after(el("p","Stand: "+date+". Vollständig nur, wo der Umfang ausdrücklich genannt ist. Kategorien beruhen je nach Video auf Titel, Beschreibung oder der Übersicht des Kanals.","graph-help"));
+  $("#topic-channel-date").textContent="Stand: "+date+". Vollständig nur, wo der Umfang ausdrücklich genannt ist. Kategorien beruhen je nach Video auf Titel, Beschreibung oder der Übersicht des Kanals.";
   renderDirectory();show(true);
  }).catch(()=>{counter.textContent="Die Videoliste konnte nicht geladen werden. Lade die Seite bitte neu.";});
 }

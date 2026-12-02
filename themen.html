@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Lernvideos aus ausgewählten Mathe-Kanälen, nach Themen sortiert."><title>Themen · Rechner4M3</title><link rel="stylesheet" href="./style.css"><script defer src="./rechner.js"></script><script defer src="./themen.js"></script></head>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Lernvideos aus ausgewählten Mathe-Kanälen, nach Themen sortiert."><title>Themen · Rechner4M3</title><link rel="stylesheet" href="./style.css?v=kanalkarten"><script defer src="./rechner.js"></script><script defer src="./themen.js?v=kanalkarten"></script></head>
 <body class="topics-page">
 <div class="rechner-sticky"><header class="rechner-header"><a class="brand" href="./">Rechner<span>4M3</span></a><nav aria-label="Rechneransichten"><a href="./">Rechner</a><a href="./graph.html">Graph</a><a href="./themen.html" aria-current="page">Themen</a><a href="./umrechner.html">Umrechner</a></nav><div class="rechner-tools-group"><button class="header-action share-trigger" type="button" id="share-page" aria-label="Teilen" title="Link teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.2 10.7l7.6-4.4m-7.6 7l7.6 4.4"/></svg></button><button class="header-action yt-trigger" type="button" id="yt-thumbs" aria-label="YouTube-Vorschaubilder" aria-pressed="false" title="YouTube-Vorschaubilder ein- oder ausschalten"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#101b28"/></svg><span id="yt-thumbs-state" aria-hidden="true">Aus</span></button><a class="tools-link" href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a></div></header>
 <nav class="crumb" aria-label="Brotkrümelnavigation"><a href="https://4m3projects.github.io/infos/projekte/tools/">Tools</a><span aria-hidden="true">›</span><a href="./">Rechner4M3</a><span aria-hidden="true">›</span><span aria-current="page" id="topics-crumb-current">Themen</span></nav></div>
@@ -9,18 +9,18 @@
 <p id="topics-description">Wähle ein Mathethema oder suche im ganzen Katalog. Die Videos bleiben bei ihren Urhebern auf YouTube.</p>
 <div class="topic-actions"><a href="https://github.com/4m3projects/rechner4m3/issues/new?template=kanalvorschlag.yml" target="_blank" rel="noopener noreferrer">Kanal auf GitHub vorschlagen ↗</a></div>
 <p class="graph-help">Vorschaubilder werden nur mit deiner Freigabe von YouTube geladen. Videotitel führen zu YouTube, es startet nichts automatisch.</p>
-<details class="topic-channels"><summary>Freigegebene Kanäle und Erfassungsstand</summary><ul id="topic-channels"></ul></details>
 </section>
-<nav id="topic-channel-directory" class="topic-results" aria-labelledby="topic-channel-title" hidden><h2 id="topic-channel-title">Lernkanäle</h2><div id="topic-channel-links" class="topic-directory-grid"></div></nav>
 <section class="topic-filters topic-preferences" aria-label="Lernvideos suchen und Kanäle auswählen">
 <label class="topic-input-label"><span id="topic-search-label">Alle Lernvideos durchsuchen</span><input type="search" id="topic-search" placeholder="z. B. Parabel, Brüche oder Sinus"></label>
 <p id="topic-channel-scope" class="topic-channel-scope" hidden></p>
-<details id="topic-channel-settings" class="topic-channel-settings">
-<summary id="topic-channel-summary">Kanäle auswählen</summary>
-<fieldset id="topic-channel-options"><legend>Kanäle für Suche und Themen</legend></fieldset>
-<div class="topic-actions"><button id="topic-all-channels" type="button">Alle Kanäle auswählen</button><p class="graph-help">Deine Auswahl bleibt in diesem Browser gespeichert.</p></div>
-</details>
 </section>
+<details id="topic-channel-directory" class="topic-results topic-channel-directory" open hidden>
+<summary><span class="topic-channel-title">Lernkanäle</span><span id="topic-channel-summary"></span></summary>
+<p id="topic-channel-hint" class="graph-help">Ein Klick auf den Namen öffnet die Kanalseite. Mit den Häkchen filterst du Suche und Themen.</p>
+<div id="topic-channel-options" class="topic-directory-grid" role="group" aria-labelledby="topic-channel-hint"></div>
+<div class="topic-actions"><button id="topic-all-channels" type="button">Alle Kanäle auswählen</button><span class="graph-help">Deine Auswahl bleibt in diesem Browser gespeichert.</span></div>
+<p id="topic-channel-date" class="graph-help"></p>
+</details>
 <section class="topic-results topic-grade-panel" aria-labelledby="topic-grades-title">
 <h2 id="topic-grades-title">Nach Klasse entdecken</h2>
 <p id="topic-grade-choice" class="graph-help" hidden></p>
