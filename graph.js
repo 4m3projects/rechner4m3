@@ -89,15 +89,42 @@ function keyEdit(value,start,end,key,arg){
  const next=value.slice(0,start)+insert+value.slice(end);
  return next.length<=FORMULA_MAX?result(next,start+offset):{value,start,end};
 }
+function axisScales(view,w,h){
+ const normal=Math.max(1,Math.min(w,h))*view.zoom/20;
+ return view.spanX&&view.spanY
+  ? {scaleX:Math.max(1,w)*view.zoom/view.spanX,scaleY:Math.max(1,h)*view.zoom/view.spanY}
+  : {scaleX:normal,scaleY:normal};
+}
+function fitFunction(f,degrees){
+ const expr=f.expr.replace(/\s/g,"").replace(/,/g,".").replace(/−/g,"-");
+ const trig=/(?:sin|cos|tan)\(([+-]?(?:\d+(?:\.\d+)?|\.\d+)?)\*?x(?:[+-](?:\d+(?:\.\d+)?|\.\d+))?\)/i.exec(expr);
+ const coefficient=trig&&Math.abs(Number(trig[1]==="-"?"-1":trig[1]==="+"||!trig[1]?"1":trig[1]));
+ const period=degrees?360:2*Math.PI;
+ const radius=coefficient?Math.min(1e6,Math.max(1e-4,period/coefficient)):10;
+ for(const r of coefficient?[radius]:[radius,100,1000]){
+  const values=[];
+  for(let i=0;i<=240;i++){
+   const y=f.fn(r*(i/120-1));
+   if(Number.isFinite(y)&&Math.abs(y)<=1e12)values.push(y);
+  }
+  if(values.length<8)continue;
+  values.sort((a,b)=>a-b);
+  const a=values[Math.floor((values.length-1)*.025)],b=values[Math.ceil((values.length-1)*.975)];
+  const y=a+(b-a)/2;
+  const spanY=Math.max((b-a)*1.24,Math.abs(y)*.0001, b===a?4:1e-7);
+  return {x:0,y,zoom:1,spanX:r*2,spanY};
+ }
+ return null;
+}
 // Keep the old world point under the new screen position, even while pinching and moving.
 function zoomViewAt(view,w,h,factor,from,to=from){
  const zoom=Math.max(.02,Math.min(300,view.zoom*factor));
- const scale=Math.max(1,Math.min(w,h))*view.zoom/20,newScale=scale*zoom/view.zoom;
+ const {scaleX,scaleY}=axisScales(view,w,h),ratio=zoom/view.zoom;
  const cx=w/2,cy=h/2;
- return {zoom,x:view.x+(from.x-cx)/scale-(to.x-cx)/newScale,
-  y:view.y-(from.y-cy)/scale+(to.y-cy)/newScale};
+ return {...view,zoom,x:view.x+(from.x-cx)/scaleX-(to.x-cx)/(scaleX*ratio),
+  y:view.y-(from.y-cy)/scaleY+(to.y-cy)/(scaleY*ratio)};
 }
-if(typeof module!=="undefined")module.exports={parseFunction,findRoots,graphState,sharedGraph,graphLink,keyEdit,zoomViewAt};
+if(typeof module!=="undefined")module.exports={parseFunction,findRoots,graphState,sharedGraph,graphLink,keyEdit,zoomViewAt,fitFunction,axisScales};
 if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  const $=s=>document.querySelector(s),el=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
  const canvas=$("#graph-canvas"),ctx=canvas.getContext("2d"),panel=$("#function-panel"),list=$("#function-list"),points=$("#point-list"),add=$("#add-function"),angles=$("#angle-mode");
@@ -114,7 +141,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  }
  readGraph();
  const touchPoints=new Map();
- let view={x:0,y:0,zoom:1},fns=[],marks=[],selected=null,drag=null,job,timer;
+ let view={x:0,y:0,zoom:1},fns=[],marks=[],selected=null,drag=null,job,timer,fitTimer,fitIndex=0,autoView=true;
  const graphFormat=new Intl.NumberFormat("de-DE",{maximumSignificantDigits:6,useGrouping:false});
  const num=x=>Math.abs(x)<1e-7?"0":graphFormat.format(x);
  const save=()=>{
@@ -190,16 +217,23 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   e.preventDefault();const url=new URL(location.href);url.hash="";history.replaceState(null,"",url);readGraph();renderRows();$("#share-page").focus();
  });
  window.addEventListener("hashchange",()=>{readGraph();renderRows();});
- function compileRows(){
+ function compileRows(edited){
+  clearTimeout(fitTimer);
   fns=[];selected=null;
   [...list.children].forEach((row,i)=>{
    const error=row.querySelector(".row-error"),input=row.querySelector("input"),label=row.querySelector("label");
    label.textContent=names[i]+"(x)";error.textContent="";input.removeAttribute("aria-invalid");
    if(!rows[i].trim())return;
-   try{const f=parseFunction(rows[i],names[i],degrees);f.color=colors[i];label.textContent=f.name==="y"?"y · "+names[i]+"(x)":f.name+"(x)";f.name=f.name==="y"?names[i]:f.name;fns.push(f);}
+   try{const f=parseFunction(rows[i],names[i],degrees);f.color=colors[i];f.index=i;label.textContent=f.name==="y"?"y · "+names[i]+"(x)":f.name+"(x)";f.name=f.name==="y"?names[i]:f.name;fns.push(f);}
    catch(e){error.textContent=e.message;input.setAttribute("aria-invalid","true");}
   });
   angles.textContent=degrees?"DEG":"RAD";angles.setAttribute("aria-label",degrees?"Winkeleinheit: Grad":"Winkeleinheit: Bogenmaß");
+  const fitButton=$("#fit-view");fitButton.disabled=!fns.length;
+  if(edited!==undefined&&fns.some(f=>f.index===edited))fitIndex=edited;
+  if(autoView&&fns.length){
+   if(edited===undefined)applyFit();
+   else if(fns.some(f=>f.index===edited))fitTimer=setTimeout(applyFit,180);
+  }
   refresh();
  }
  function renderRows(focus=-1){
@@ -209,8 +243,8 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
    input.id="formula-"+i;label.htmlFor=input.id;error.id="formula-error-"+i;input.setAttribute("aria-describedby","function-help "+error.id);
    input.maxLength=FORMULA_MAX;input.inputMode=touchMode.matches&&!textKeyboard?"none":"text";input.value=value;input.placeholder="z. B. x^2";input.autocomplete="off";input.spellcheck=false;input.style.setProperty("--curve",colors[i]);
    remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Funktion "+(i+1)+" entfernen");remove.disabled=rows.length===1;
-   input.addEventListener("focus",()=>openPad(input));input.addEventListener("click",()=>openPad(input));
-   input.addEventListener("input",()=>{rows[i]=input.value;save();compileRows();});
+   input.addEventListener("focus",()=>{fitIndex=i;openPad(input);});input.addEventListener("click",()=>openPad(input));
+   input.addEventListener("input",()=>{rows[i]=input.value;save();compileRows(i);});
    remove.addEventListener("click",()=>{rows.splice(i,1);save();renderRows(Math.min(i,rows.length-1));});
    row.append(label,input,remove,error);list.append(row);
   });
@@ -219,21 +253,22 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   if(focus>=0)list.children[focus]?.querySelector("input").focus();
  }
  function geometry(){
-  const w=canvas.clientWidth,h=canvas.clientHeight,scale=Math.max(1,Math.min(w,h))*view.zoom/20;
-  return {w,h,scale,minX:view.x-w/2/scale,maxX:view.x+w/2/scale,minY:view.y-h/2/scale,maxY:view.y+h/2/scale,sx:x=>w/2+(x-view.x)*scale,sy:y=>h/2-(y-view.y)*scale};
+  const w=canvas.clientWidth,h=canvas.clientHeight,{scaleX,scaleY}=axisScales(view,w,h);
+  return {w,h,scaleX,scaleY,minX:view.x-w/2/scaleX,maxX:view.x+w/2/scaleX,minY:view.y-h/2/scaleY,maxY:view.y+h/2/scaleY,sx:x=>w/2+(x-view.x)*scaleX,sy:y=>h/2-(y-view.y)*scaleY};
  }
  function draw(){
-  const {w,h,scale,minX,maxX,minY,maxY,sx,sy}=geometry();
+  const {w,h,scaleX,scaleY,minX,maxX,minY,maxY,sx,sy}=geometry();
   if(w<1||h<1||!ctx)return;
   const dpr=Math.min(devicePixelRatio||1,2),bw=Math.round(w*dpr),bh=Math.round(h*dpr);
   if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh;}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  const desired=65/scale,power=10**Math.floor(Math.log10(desired)),step=power*[1,2,5,10].find(n=>n*power>=desired);
+  const tick=scale=>{const target=65/scale,unit=10**Math.floor(Math.log10(target));return unit*[1,2,5,10].find(n=>n*unit>=target);};
+  const stepX=tick(scaleX),stepY=tick(scaleY);
   const line=(x,y,a,b,color,width=1)=>{ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
   const axisX=Math.min(w-32,Math.max(4,sx(0))),axisY=Math.min(h-20,Math.max(4,sy(0)));
   ctx.font="11px system-ui";ctx.fillStyle="#a9bed1";
-  for(let i=Math.ceil(minX/step);i*step<=maxX;i++){const x=i*step,j=sx(x);line(j,0,j,h,"#26394c");if(i)ctx.fillText(num(x),j+3,axisY+13);}
-  for(let i=Math.ceil(minY/step);i*step<=maxY;i++){const y=i*step,j=sy(y);line(0,j,w,j,"#26394c");if(i)ctx.fillText(num(y),axisX+3,j-4);}
+  for(let i=Math.ceil(minX/stepX);i*stepX<=maxX;i++){const x=i*stepX,j=sx(x);line(j,0,j,h,"#26394c");if(i)ctx.fillText(num(x),j+3,axisY+13);}
+  for(let i=Math.ceil(minY/stepY);i*stepY<=maxY;i++){const y=i*stepY,j=sy(y);line(0,j,w,j,"#26394c");if(i)ctx.fillText(num(y),axisX+3,j-4);}
   if(minX<=0&&maxX>=0)line(sx(0),0,sx(0),h,"#8299af",1.3);
   if(minY<=0&&maxY>=0)line(0,sy(0),w,sy(0),"#8299af",1.3);
   ctx.fillStyle="#f0f7ff";ctx.fillText("x",w-16,axisY-6<10?axisY+13:axisY-6);ctx.fillText("y",axisX+6,13);
@@ -287,10 +322,19 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   draw();
  }
  function refresh(){cancelAnimationFrame(job);job=requestAnimationFrame(draw);clearTimeout(timer);timer=setTimeout(computePoints,120);}
- function zoom(factor,px=canvas.clientWidth/2,py=canvas.clientHeight/2){
-  view=zoomViewAt(view,canvas.clientWidth,canvas.clientHeight,factor,{x:px,y:py});refresh();
+ function applyFit(){
+  if(!autoView)return;
+  const f=fns.find(f=>f.index===fitIndex)??fns[0];
+  const next=f&&fitFunction(f,degrees);
+  if(!next)return;
+  view=next;refresh();
  }
- function reset(){view={x:0,y:0,zoom:1};refresh();}
+ function manualView(){autoView=false;clearTimeout(fitTimer);}
+ $("#fit-view").addEventListener("click",()=>{autoView=true;clearTimeout(fitTimer);applyFit();});
+ function zoom(factor,px=canvas.clientWidth/2,py=canvas.clientHeight/2){
+  manualView();view=zoomViewAt(view,canvas.clientWidth,canvas.clientHeight,factor,{x:px,y:py});refresh();
+ }
+ function reset(){manualView();view={x:0,y:0,zoom:1};refresh();}
  $("#zoom-in").addEventListener("click",()=>zoom(1.35));$("#zoom-out").addEventListener("click",()=>zoom(1/1.35));$("#reset-view").addEventListener("click",reset);
  $("#toggle-functions").addEventListener("click",e=>{panel.hidden=!panel.hidden;if(panel.hidden)hidePad();e.currentTarget.setAttribute("aria-expanded",String(!panel.hidden));refresh();});
  angles.addEventListener("click",()=>{degrees=!degrees;save();compileRows();});
@@ -309,7 +353,8 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  const distance=(a,b)=>Math.max(4,Math.hypot(a.x-b.x,a.y-b.y));
  const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
  function pan(from,to){
-  const scale=geometry().scale;view.x-=(to.x-from.x)/scale;view.y+=(to.y-from.y)/scale;refresh();
+  if(from.x===to.x&&from.y===to.y)return;
+  manualView();const {scaleX,scaleY}=geometry();view.x-=(to.x-from.x)/scaleX;view.y+=(to.y-from.y)/scaleY;refresh();
  }
  canvas.addEventListener("pointerdown",e=>{
   if(e.pointerType==="touch"){
@@ -327,7 +372,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
    if(before.length===1){pan(before[0],next);return;}
    const after=[...touchPoints.values()];
    if(before[0]===after[0]&&before[1]===after[1])return;
-   view=zoomViewAt(view,canvas.clientWidth,canvas.clientHeight,distance(after[0],after[1])/distance(before[0],before[1]),
+   manualView();view=zoomViewAt(view,canvas.clientWidth,canvas.clientHeight,distance(after[0],after[1])/distance(before[0],before[1]),
     screenPoint(midpoint(before[0],before[1])),screenPoint(midpoint(after[0],after[1])));
    refresh();
   }else if(!touchPoints.size&&drag?.id===e.pointerId){
@@ -339,8 +384,8 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  });
  canvas.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return;
-  const n=45/geometry().scale;
-  switch(e.key){case "ArrowLeft":view.x-=n;break;case "ArrowRight":view.x+=n;break;case "ArrowDown":view.y-=n;break;case "ArrowUp":view.y+=n;break;case "+":case "=":zoom(1.35);break;case "-":zoom(1/1.35);break;case "Home":reset();break;default:return;}e.preventDefault();refresh();
+  const {scaleX,scaleY}=geometry(),nx=45/scaleX,ny=45/scaleY;
+  switch(e.key){case "ArrowLeft":view.x-=nx;break;case "ArrowRight":view.x+=nx;break;case "ArrowDown":view.y-=ny;break;case "ArrowUp":view.y+=ny;break;case "+":case "=":zoom(1.35);break;case "-":zoom(1/1.35);break;case "Home":reset();break;default:return;}e.preventDefault();manualView();refresh();
  });
  new ResizeObserver(refresh).observe(canvas);
  renderRows();

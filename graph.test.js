@@ -89,3 +89,24 @@ test("Variable x und der sichtbare Malpunkt werden unterschiedlich ausgewertet",
  assert.equal(parseFunction("2×x²").fn(3),18);
  assert.throws(()=>parseFunction("×²"),/Taste „x“/);
 });
+
+test("Automatische Ansicht zeigt Sinus in RAD und DEG mit gut sichtbarer Amplitude",()=>{
+ const {fitFunction}=require("./graph.js");
+ const rad=fitFunction(parseFunction("sin(x)"),false);
+ const deg=fitFunction(parseFunction("sin(x)","f",true),true);
+ close(rad.spanX,4*Math.PI);close(deg.spanX,720);
+ assert.ok(rad.spanY>2&&rad.spanY<3);close(rad.spanY,deg.spanY);close(rad.y,0);
+ const shifted=fitFunction(parseFunction("5sin(2x)+100"),false);
+ close(shifted.spanX,2*Math.PI);close(shifted.y,100);
+ assert.ok(shifted.spanY>10&&shifted.spanY<15);
+});
+test("Einpassen arbeitet auch mit verschobenem Definitionsbereich und Polstelle",()=>{
+ const {fitFunction,axisScales,zoomViewAt}=require("./graph.js");
+ assert.equal(fitFunction(parseFunction("sqrt(x-25)"),false).spanX,200);
+ assert.ok(fitFunction(parseFunction("1/x"),false).spanY<20);
+ assert.equal(fitFunction(parseFunction("sqrt(-1)"),false),null);
+ const v=fitFunction(parseFunction("sin(x)"),false),w=512,h=400,q={x:170,y:100};
+ const xy=(v)=>{const a=axisScales(v,w,h);return [v.x+(q.x-w/2)/a.scaleX,v.y-(q.y-h/2)/a.scaleY];};
+ const before=xy(v),after=xy(zoomViewAt(v,w,h,1.3,q));
+ after.forEach((value,i)=>close(value,before[i]));
+});
