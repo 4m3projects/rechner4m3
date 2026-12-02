@@ -178,7 +178,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   $("#topics-title").textContent=title;
   document.title=title+(activeChannel&&title!==activeChannel.name?" · "+activeChannel.name:"")+" · Rechner4M3";
   if(!route.missing){
-   if(activeChannel)desc.textContent=route.area?"Lernvideos von "+activeChannel.name+" zu „"+title+"“.":"Die neuesten erfassten Videos dieses Kanals zuerst. Wähle ein Thema oder suche in diesem Kanal.";
+   if(activeChannel)desc.textContent=route.area?"Lernvideos von "+activeChannel.name+" zu „"+title+"“.":"Entdecke die Themen dieses Kanals oder suche nach einem Video. Unter der Themenübersicht stehen die neuesten erfassten Videos.";
    else desc.textContent=route.sub?"Lernvideos zu „"+route.sub+"“ im Thema „"+route.area+"“.":"Wähle ein Unterthema oder durchsuche alle Videos zu „"+route.area+"“.";
   }
   $("#topic-search-label").textContent=activeChannel?"Bei "+activeChannel.name+" suchen":"In „"+title+"“ suchen";
@@ -195,7 +195,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   if(activeChannel){
    const scope=$("#topic-channel-scope");scope.hidden=false;
    scope.append(el("strong","Nur "+activeChannel.name),link("Alle Kanäle",topicPath(route.area,route.sub,grade),false));
-   if(!route.sub)scope.append(link("Themen dieses Kanals","#topic-directory",false));
+   scope.append(link("Zu den Videos","#topic-results",false));
   }
  }
  window.addEventListener("rechner4m3:share",e=>{
@@ -205,24 +205,28 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  function renderDirectory(){
   if(route.sub)return;
   const scoped=rows.filter(v=>(!route.area||v[3]===route.area)&&(!activeChannel||channels[v[0]].id===activeChannel.id));
-  const filtered=scoped.filter(v=>topicMatches(v,channels,{selectedIds:scopeIds(),grade}));
+  const query=activeChannel?search.value.trim():"";
+  const filtered=scoped.filter(v=>topicMatches(v,channels,{selectedIds:scopeIds(),grade,search:query}));
+  const topicRows=activeChannel||grade?filtered:scoped;
   const col=route.area?4:3;
-  const values=sortUnique((grade?filtered:scoped).map(v=>v[col]));
+  const values=sortUnique(topicRows.map(v=>v[col]));
   const names=route.area?values:sortedAreas(values);
   const fragment=document.createDocumentFragment();
   for(const name of names){
-   const target=route.area?activePath(route.area,name):activePath(name);
+   const path=route.area?activePath(route.area,name):activePath(name);
+   const target=query?new URL(path,location.href):path;
+   if(query)target.searchParams.set("q",query.slice(0,200));
    const count=filtered.filter(v=>v[col]===name).length;
    const a=link("",target,false);a.className="topic-directory-card";
    a.append(el("strong",name),el("span",count===1?"1 Video":count+" Videos"));
    if(!route.area){
-    const labels=sortUnique(scoped.filter(v=>v[3]===name).map(v=>v[4]));
+    const labels=sortUnique(topicRows.filter(v=>v[3]===name).map(v=>v[4]));
     if(name!=="Einordnung offen")a.append(el("small",labels.slice(0,3).join(" · ")));
    }
    fragment.append(a);
   }
   topicLinks.replaceChildren(fragment);
-  $("#topic-directory-title").textContent=route.area?"Unterthemen":"Themen entdecken";
+  $("#topic-directory-title").textContent=route.area?"Unterthemen":activeChannel?"Themen bei "+activeChannel.name:"Themen entdecken";
   directory.dataset.hasTopics=String(!!names.length);
   directory.hidden=!names.length;
  }
@@ -230,7 +234,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   if(reset)visible=activeChannel&&!route.area&&!search.value.trim()&&!grade?12:VIDEO_PAGE;
   if(!channels.length)return;
   const searching=!!search.value.trim();
-  directory.hidden=!!route.sub||directory.dataset.hasTopics!=="true"||(!route.area&&searching);
+  directory.hidden=!!route.sub||directory.dataset.hasTopics!=="true"||(!activeChannel&&!route.area&&searching);
   results.hidden=!(activeChannel||route.area||searching||grade);
   if(results.hidden){cards.replaceChildren();more.hidden=true;return;}
   let found=rows.filter(row=>topicMatches(row,channels,{search:search.value,area:route.area,sub:route.sub,selectedIds:scopeIds(),grade}));
@@ -277,7 +281,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  window.addEventListener("storage",e=>{
   if(channels.length&&(e.key===channelKey||e.key===null)){selected=loadSelection();updateChannelControls();renderDirectory();show(true);}
  });
- search.addEventListener("input",()=>{updateGradeLinks();show(true);});
+ search.addEventListener("input",()=>{updateGradeLinks();if(activeChannel)renderDirectory();show(true);});
  $("#topic-all-channels").addEventListener("click",()=>setChannels(null));
  more.addEventListener("click",()=>{visible+=VIDEO_PAGE;show();});
  const read=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json();};
@@ -287,10 +291,6 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   dates=Object.fromEntries(Object.entries(verified).filter(([id,date])=>VIDEO_ID.test(id)&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date))));
   activeChannel=channelFor(params.get("kanal"),channels);
   setupRoute();setupChannelControls();setupChannelDirectory();search.value=(params.get("q")||"").slice(0,200);setupGrades();updateGradeLinks();
-  if(activeChannel&&!route.area){
-   // Put the sorted upload list first; scrolling below it exposes topics.
-   directory.before(results);
-  }
   const date=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(catalog.stand+"T00:00:00Z"));
   $("#topic-channel-date").textContent="Stand: "+date+". Vollständig nur, wo der Umfang ausdrücklich genannt ist. Kategorien beruhen je nach Video auf Titel, Beschreibung oder der Übersicht des Kanals.";
   renderDirectory();show(true);
