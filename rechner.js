@@ -213,7 +213,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  input.addEventListener("input",()=>{setFinished(false);preview();});
  renderHistory();
  document.addEventListener("keydown",e=>{
-  if(historyDialog?.open||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+  if(historyDialog?.open||document.querySelector("dialog[open]")||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
   if(e.key==="Escape"){e.preventDefault();act("clear");return;}
   if(e.key==="Enter"&&document.activeElement?.tagName!=="BUTTON"){e.preventDefault();compute();return;}
   if(e.key==="="){e.preventDefault();compute();return;}
@@ -322,4 +322,73 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   }
   openFallback();
  });
+}
+
+if(typeof document!=="undefined"&&document.querySelector("#help-open")){
+ const helpButton=document.querySelector("#help-open"),initialTopic=helpButton.dataset.helpTopic;
+ const offline=window.rechnerOffline;
+ const currentURL=()=>new URL((offline?.url??location).href);
+ let helpDialog,heading,picker,body,status,topics,request,opening=0;
+ const element=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node;};
+ function loadHelp(){
+  if(!request)request=(offline?.readData??fetch)("./data/hilfe.json").then(response=>{
+   if(!response.ok)throw Error("Hilfetexte fehlen");
+   return response.json();
+  }).then(entries=>{
+   if(!entries||!Object.hasOwn(entries,initialTopic))throw Error("Hilfethema fehlt");
+   return entries;
+  }).catch(error=>{request=undefined;throw error;});
+  return request;
+ }
+ function showTopic(){
+  const topic=topics?.[picker.value];
+  if(!topic)return;
+  const list=element("ol");
+  topic.steps.forEach(step=>list.append(element("li",step)));
+  body.replaceChildren(element("h3",topic.title),element("p",topic.intro),list);
+ }
+ function createHelpDialog(){
+  helpDialog=element("dialog");helpDialog.id="context-help";helpDialog.className="share-dialog help-dialog";
+  heading=element("h2","Hilfe zu Rechner4M3");heading.id="help-title";heading.tabIndex=-1;
+  helpDialog.setAttribute("aria-labelledby",heading.id);
+  status=element("p");status.setAttribute("role","status");
+  const field=element("label");field.className="help-picker";
+  picker=element("select");picker.disabled=true;field.append(element("span","Hilfethema"),picker);
+  picker.addEventListener("change",showTopic);
+  body=element("section");body.className="help-content";body.setAttribute("aria-live","polite");
+  const actions=element("form"),close=element("button","Schließen");
+  actions.className="share-dialog-actions";actions.method="dialog";actions.append(close);
+  helpDialog.append(heading,status,field,body,actions);
+  document.body.append(helpDialog);
+  helpDialog.addEventListener("close",()=>{
+   const address=currentURL();
+   if(address.searchParams.get("hilfe")==="1"){
+    address.searchParams.delete("hilfe");
+    if(offline)offline.replaceRoute(address);
+    else history.replaceState(history.state,"",address);
+   }
+   helpButton.focus({preventScroll:true});
+  });
+ }
+ async function openHelp(){
+  if(!helpDialog)createHelpDialog();
+  if(helpDialog.open)return;
+  const attempt=++opening;
+  helpDialog.showModal();heading.focus({preventScroll:true});
+  if(topics){picker.value=initialTopic;showTopic();return;}
+  status.textContent="Hilfe wird geladen …";
+  try{
+   const entries=await loadHelp();
+   if(!helpDialog.open||opening!==attempt)return;
+   topics=entries;
+   picker.replaceChildren(...Object.entries(topics).map(([key,topic])=>{
+    const option=element("option",topic.title);option.value=key;return option;
+   }));
+   status.textContent="";picker.disabled=false;picker.value=initialTopic;showTopic();
+  }catch{
+   if(helpDialog.open&&opening===attempt)status.textContent="Die Hilfe konnte nicht geladen werden. Schließe sie und versuch es noch einmal.";
+  }
+ }
+ helpButton.addEventListener("click",openHelp);
+ if(currentURL().searchParams.get("hilfe")==="1")void openHelp();
 }

@@ -31,8 +31,10 @@
     const url = new URL(String(input), home);
     const prefix = home.pathname + "data/";
     const key = url.pathname.slice(prefix.length);
-    return Promise.resolve(url.origin === home.origin && url.pathname.startsWith(prefix) && Object.hasOwn(bundle.data, key)
-      ? new Response(JSON.stringify(bundle.data[key]), {headers: {"Content-Type":"application/json"}})
+    if (url.origin !== home.origin || !url.pathname.startsWith(prefix)) return Promise.resolve(new Response(null, {status:404}));
+    const body = Object.hasOwn(bundle.data, key) ? JSON.stringify(bundle.data[key]) : bundle.lazyData?.[key];
+    return Promise.resolve(typeof body === "string"
+      ? new Response(body, {headers: {"Content-Type":"application/json"}})
       : new Response(null, {status:404}));
   }
   function show(next) {

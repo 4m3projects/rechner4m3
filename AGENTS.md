@@ -25,3 +25,9 @@
 - Inhaltlich erklären, welche Themen vorkommen und, sofern belegt, wie sie vermittelt werden (z. B. Herleitung oder Beispiel). Keine Faktencheck-Urteile, keine Benotung und keine Vollständigkeit suggerieren. Erklärtexte selbst formulieren, keine Transkripte oder umfangreichen Beschreibungen kopieren.
 - Links zu passenden Rechnerwerkzeugen zentral in `TOOL_RULES` pflegen, anhand enger Titelmerkmale. Werkzeugzuordnungen und Layout nicht für einzelne Videos nachbauen.
 - „Ähnliche Videos“ werden anhand von Unterthemen und engen Werkzeugbezügen aus dem vorhandenen Katalog erzeugt, nicht pro Videoseite eingetragen. Jede Empfehlung zeigt ein Vorschaubild nur bei aktiver YouTube-Freigabe; ohne Freigabe bleiben die Textlinks sichtbar. Keine Empfehlungen aus einem unbestimmten Thema ableiten.
+
+## Kontextbezogene Hilfe
+- Jede Ansicht hat oben rechts einen sichtbaren „?“-Knopf. Er öffnet die Hilfe zur aktuellen Seite und erlaubt den Wechsel zu anderen Hilfethemen, ohne Seite, Eingaben oder Filter zu ändern.
+- Pflegt Texte einmal zentral in `data/hilfe.json` und verwendet die tatsächlichen Namen der Bedienelemente. Schreibt kurz, alltagstauglich und direkt in Du-Form: Was kann ich hier tun, welche Schritte helfen mir, welche wichtige Einschränkung gibt es? Neue Funktionen und umbenannte Knöpfe in der Hilfe nachziehen. Beispiele sollen ausprobierbar sein; Videos sind keine Voraussetzung.
+- Texte online erst bei Öffnung der Hilfe laden. Im Offline-Build die Texte mitliefern und erst bei Öffnung auswerten. Kein zusätzliches Tracking, keine externen Aufrufe für die Hilfe.
+- `?hilfe=1` öffnet die Hilfe zur Ansicht direkt; bestehende Abfrageparameter und URL-Fragmente bleiben erhalten. Testet auch die Handybreite, Escape/Schließen, Fokus und die Offline-Datei.
