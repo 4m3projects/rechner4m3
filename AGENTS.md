@@ -1,5 +1,14 @@
 # KI-Anweisung für Rechner4M3
 
+Lies **vor Beginn jeder Arbeit** den verbindlichen [4M3-Projektstandard](https://github.com/4m3projects/4m3projects.github.io/blob/main/docs/4m3-projektstandard.md). Diese Repository-Regeln ergänzen ihn.
+
+## Einheitliche Dialoge
+
+- **Alle** Dialoge verwenden die gemeinsame Struktur und Bedienung, nicht nur Hilfe: Einstellungen, Teilen, Offline-Download, Bestätigungen und künftige Dialoge. Verwende den nativen modalen `<dialog>` und die Helfer `RechnerDialogs.shell` und `RechnerDialogs.open` in `theme.js`. Statische Dialoge übernehmen `.dialog-head`, `.dialog-close` und `.dialog-scroll` aus `style.css`.
+- Titel und ein sichtbares, mindestens 44 × 44 CSS-Pixel großes × oben rechts stehen im festen Dialogkopf. Zugänglicher Name „Schließen“ bzw. „Close“, sichtbarer Tastaturfokus und Escape als gleichwertige Schließmöglichkeit. Nach Schließen den Fokus zum Auslöser zurückgeben; ist er etwa nach bestätigter Löschung deaktiviert, zum logisch nächsten Element.
+- Maximal rund 90 % der sichtbaren Höhe. Nur der Inhalt scrollt vertikal; der Kopf bleibt an seiner Stelle und die Seite dahinter scrollt nicht mit. Farbschema und Sprache des Werkzeugs übernehmen.
+- Änderungen an Dialogen in Deutsch und Englisch, bei schmaler Handybreite und auf Desktop prüfen: × und Escape, Fokus und Tastatur, lang genug zum Inhaltsscrollen, Hell/Dunkel und eigenständige Offline-Datei. Betriebssystem-Dialoge wie natives Teilen bleiben unverändert.
+
 ## Mathe-Themen und Kanal-Whitelist
 
 - Nur öffentliche, mathematisch relevante YouTube-Videos der in `data/kanaele.json` freigegebenen Kanal-IDs aufnehmen. Die Datei ist die maßgebliche Whitelist. Kein automatischer Kanalbeitritt. Bei gleichem Namen die stabile Kanal-ID und den offiziellen Handle prüfen.
@@ -30,7 +39,6 @@
 - Jede Ansicht hat oben rechts einen sichtbaren „?“-Knopf. Er öffnet die Hilfe zur aktuellen Seite und erlaubt den Wechsel zu anderen Hilfethemen, ohne Seite, Eingaben oder Filter zu ändern.
 - Pflegt Texte einmal zentral in `docs/help/topics.json` und verwendet die tatsächlichen Namen der Bedienelemente. Schreibt kurz, alltagstauglich und direkt in Du-Form: Was kann ich hier tun, welche Schritte helfen mir, welche wichtige Einschränkung gibt es? Neue Funktionen und umbenannte Knöpfe in der Hilfe nachziehen. Beispiele sollen ausprobierbar sein; Videos sind keine Voraussetzung.
 - Die Bilder gehören nach `docs/help/images/` und werden im passenden Thema im Hilfefenster angezeigt. Jedes Bild in `images` mit `file` (WebP-Dateiname), `alt`, `caption`, `width` und `height` eintragen. Texte online erst beim Öffnen, Bilder erst im angezeigten Thema laden. Der Offline-Build liefert beide mit. Keine externen Aufrufe für die Hilfe.
-- Nutzt für Hilfe-Pop-ups den gemeinsamen 4M3-Standard: Titel und Schließknopf „×“ oben rechts bleiben sichtbar, nur der Inhalt scrollt. Schließknopf mindestens 44 × 44 CSS-Pixel, mit zugänglichem Namen „Schließen“, sichtbarem Tastaturfokus und Rückkehr zum Auslöser. Nutzt das eingestellte Farbschema und begrenzt das Fenster auf rund 90 Prozent der sichtbaren Höhe.
 - `?hilfe=1` öffnet die Hilfe zur Ansicht direkt; bestehende Abfrageparameter und URL-Fragmente bleiben erhalten. Testet auch die Handybreite, Escape/Schließen, Fokus und die Offline-Datei.
 
 ## Gemeinsamer Projektstandard

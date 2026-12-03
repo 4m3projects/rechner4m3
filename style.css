@@ -55,7 +55,18 @@ main{grid-template-rows:auto auto}
 .topic-audience{font-size:.8rem;color:var(--text);font-weight:600}.topic-grade-sources summary{font-size:.8rem}
 .rechner-header .rechner-brand-group{grid-area:brand;display:flex;align-items:center;gap:.22rem;min-width:0}
 .rechner-header .rechner-brand-group .brand{white-space:nowrap;margin-right:.18rem}
-.share-dialog{width:min(calc(100% - 1.4rem),27rem);color:var(--text);background:var(--shell);border:1px solid var(--line);border-radius:.85rem;padding:1rem}
+.share-dialog{width:min(calc(100% - 1.4rem),27rem);max-height:90vh;max-height:90dvh;overflow:hidden;padding:0;color:var(--text);background:var(--shell);border:1px solid var(--line);border-radius:.85rem}
+.share-dialog[open]{display:flex;flex-direction:column}
+html:has(.share-dialog[open]){overflow:hidden}
+.dialog-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:.55rem;padding:.45rem 1rem;border-bottom:1px solid var(--line);background:var(--shell)}
+.dialog-head h2{flex:1;min-width:0;overflow-wrap:anywhere}
+.dialog-head form{flex:none}
+.dialog-close{display:grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid var(--dock-border);border-radius:.5rem;background:var(--dock-control);color:var(--dock-text);font-size:1.55rem;line-height:1}
+.dialog-close:hover{background:var(--dock-hover);filter:none}
+.dialog-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.dialog-scroll{min-height:0;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;padding:.2rem 1rem 1rem}
+.dialog-scroll [role=status]:empty{display:none}
+.dialog-head h2:focus{outline:none}
 .share-dialog::backdrop{background:var(--backdrop)}.share-dialog h2{margin:0;font-size:1.15rem}.share-dialog p{color:var(--muted);font-size:.9rem}.share-dialog input{text-align:left;font-size:.86rem}
 .share-dialog-actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.7rem}.share-dialog-actions>*{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:.5rem;padding:.3rem .6rem;color:var(--text);text-decoration:none;font-size:.85rem;background:var(--key)}.share-dialog-actions a{color:var(--mint)}
 .graph-workbench{grid-template-rows:auto minmax(0,1fr)}.graph-workbench>.graph-grid{grid-row:2}
@@ -195,14 +206,7 @@ html.page-fullscreen{scroll-padding-bottom:0}
 .rechner-header-actions{grid-area:actions;display:flex;align-items:center;justify-content:flex-end;gap:.35rem}
 .help-open{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid var(--dock-border);border-radius:.55rem;background:var(--dock-control);color:var(--dock-text);font-size:1.15rem;line-height:1;font-weight:800}
 .help-open:hover{background:var(--dock-hover);filter:none}
-.help-dialog{width:min(40rem,calc(100vw - 2rem));max-height:90vh;max-height:90dvh;margin:min(5vh,2rem) auto auto;margin:min(5dvh,2rem) auto auto;padding:0;overflow:hidden}
-.help-dialog[open]{display:flex;flex-direction:column}
-.help-dialog-header{display:flex;flex:none;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem 1rem;border-bottom:1px solid var(--line);background:var(--shell)}
-.help-dialog-close{display:grid;place-items:center;flex:none;min-width:44px;min-height:44px;padding:0;border:1px solid var(--dock-border);border-radius:.5rem;background:var(--dock-control);color:var(--dock-text);font-size:1.55rem;line-height:1}
-.help-dialog-close:hover{background:var(--dock-hover)}
-.help-dialog-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.help-dialog-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:.15rem 1rem 1rem}
-.help-dialog-scroll [role=status]:empty{display:none}
+.help-dialog{width:min(40rem,calc(100% - 1.4rem));margin:min(5vh,2rem) auto auto;margin:min(5dvh,2rem) auto auto}
 .help-picker{display:grid;gap:.3rem;margin:.75rem 0}
 .help-picker select{min-height:44px;padding:.3rem .55rem;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);color:var(--text);font:inherit}
 .help-content h3{margin:.65rem 0 .35rem;font-size:1.08rem}
@@ -211,7 +215,6 @@ html.page-fullscreen{scroll-padding-bottom:0}
 .help-example{margin:1rem 0 0}
 .help-example img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.55rem}
 .help-example figcaption{margin-top:.4rem;color:var(--muted);font-size:.875rem}
-.help-dialog h2:focus{outline:none}
 
 /* Compact bilingual menu sits immediately beside contextual Help on every view. */
 .rechner-language{position:relative;align-self:start;color:var(--text);font:inherit}

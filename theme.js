@@ -7,6 +7,39 @@
   const offline = window.rechnerOffline;
   const choices = {system:"System", light:en?"Light":"Hell", dark:en?"Dark":"Dunkel"};
   let setting = "system", dialog;
+  const closeName = en ? "Close" : "Schließen";
+
+  function shell(dialog, heading, body) {
+    const header = document.createElement("div");
+    header.className = "dialog-head";
+    const form = document.createElement("form");
+    form.method = "dialog";
+    const close = document.createElement("button");
+    close.className = "dialog-close";
+    close.type = "submit";
+    close.value = "cancel";
+    close.title = closeName;
+    close.setAttribute("aria-label",closeName);
+    close.textContent = "×";
+    form.append(close);
+    header.append(heading,form);
+    body.classList.add("dialog-scroll");
+    dialog.classList.add("share-dialog");
+    dialog.setAttribute("aria-labelledby",heading.id);
+    dialog.append(header,body);
+  }
+  function open(dialog, opener, {focus, fallback}={}) {
+    if (dialog.open) return;
+    dialog.returnValue = "";
+    dialog.querySelector(".dialog-scroll").scrollTop = 0;
+    dialog.showModal();
+    focus?.focus({preventScroll:true});
+    dialog.addEventListener("close",()=>{
+      const next = opener?.isConnected && !opener.disabled ? opener : fallback;
+      next?.focus({preventScroll:true});
+    },{once:true});
+  }
+  window.RechnerDialogs = Object.freeze({shell,open});
   const normalize = value => Object.hasOwn(choices, value) ? value : "system";
   const storage = () => offline?.storage ?? localStorage;
 
@@ -30,12 +63,12 @@
     const opener = document.querySelector("#settings-open");
     if (!opener) return;
     dialog = document.createElement("dialog");
-    dialog.className = "share-dialog";
-    dialog.setAttribute("aria-labelledby","settings-title");
-    dialog.innerHTML = en
-      ? '<h2 id="settings-title">Settings</h2><fieldset class="settings-options"><legend>Appearance</legend></fieldset><form method="dialog" class="share-dialog-actions"><button>Close</button></form>'
-      : '<h2 id="settings-title">Einstellungen</h2><fieldset class="settings-options"><legend>Darstellung</legend></fieldset><form method="dialog" class="share-dialog-actions"><button>Schließen</button></form>';
-    const group = dialog.querySelector("fieldset");
+    dialog.id="settings-dialog";
+    const heading=document.createElement("h2"), body=document.createElement("div");
+    heading.id="settings-title";heading.textContent=en?"Settings":"Einstellungen";
+    const group=document.createElement("fieldset"), legend=document.createElement("legend");
+    group.className="settings-options";legend.textContent=en?"Appearance":"Darstellung";
+    group.append(legend);body.append(group);shell(dialog,heading,body);
     for (const [value,name] of Object.entries(choices)) {
       const field = document.createElement("label");
       const input = document.createElement("input");
@@ -52,8 +85,7 @@
       group.append(field);
     }
     document.body.append(dialog);
-    opener.addEventListener("click",()=>dialog.showModal());
-    dialog.addEventListener("close",()=>opener.focus({preventScroll:true}));
+    opener.addEventListener("click",()=>open(dialog,opener));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",settingsDialog,{once:true});
   else settingsDialog();

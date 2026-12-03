@@ -145,7 +145,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  }
  clearHistory?.addEventListener("click",()=>{
   if(!history.length)return;
-  historyDialog.returnValue="";historyDialog.showModal();
+  window.RechnerDialogs.open(historyDialog,clearHistory,{fallback:document.querySelector("#history-title")});
  });
  historyDialog?.addEventListener("close",()=>{
   if(historyDialog.returnValue!=="delete")return;
@@ -153,7 +153,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   let message=calcT("Verlauf gelöscht.", "History cleared.");
   try{(window.rechnerOffline?.storage??window.localStorage).removeItem(HISTORY_KEY);}catch{message=calcT("Verlauf nur für diese Sitzung geleert.", "History cleared for this session only.");}
   empty.textContent=message;renderHistory();
-  document.querySelector("#history-title").focus();
+  // The dialog returns focus to the history heading when its opener becomes disabled.
  });
  window.addEventListener?.("storage",e=>{
   if(e.key!==HISTORY_KEY&&e.key!==null)return;
@@ -284,7 +284,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   yt.disabled=true;yt.title="YouTube ist in der Offline-Datei nicht verfügbar";
   if(download)download.hidden=true;
  }else if(download&&offlineDialog){
-  download.addEventListener("click",()=>offlineDialog.showModal());
+  download.addEventListener("click",()=>window.RechnerDialogs.open(offlineDialog,download));
   offlineDialog.querySelector("#offline-confirm").addEventListener("click",()=>offlineDialog.close());
  }
  const CONSOLE_THUMB_KEY="p4m3.ytVorschaubilder";
@@ -298,19 +298,19 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  yt.addEventListener("click",()=>{const next=!thumbs;try{(window.rechnerOffline?.storage??localStorage).setItem(CONSOLE_THUMB_KEY,next?"ja":"nein");}catch{}setThumbs(next);});
  window.addEventListener("storage",e=>{if(e.key===CONSOLE_THUMB_KEY||e.key===null)readThumbs();});
  const make=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e;};
- const dialog=make("dialog"),title=make("h2",calcT("Link teilen", "Share link")),msg=make("p"),controls=make("div"),copy=make("button",calcT("Link kopieren", "Copy link")),wa=make("a","WhatsApp"),close=make("button",calcT("Schließen", "Close")),field=make("input");
- dialog.className="share-dialog";title.id="share-dialog-title";dialog.setAttribute("aria-labelledby",title.id);
- msg.setAttribute("role","status");controls.className="share-dialog-actions";copy.type=close.type="button";
+ const dialog=make("dialog"),title=make("h2",calcT("Link teilen", "Share link")),msg=make("p"),controls=make("div"),copy=make("button",calcT("Link kopieren", "Copy link")),wa=make("a","WhatsApp"),field=make("input"),body=make("div");
+ dialog.id="share-dialog";title.id="share-dialog-title";
+ msg.setAttribute("role","status");controls.className="share-dialog-actions";copy.type="button";
  wa.target="_blank";wa.rel="noopener noreferrer";field.type="url";field.readOnly=true;field.hidden=true;field.setAttribute("aria-label",calcT("Link zum manuellen Kopieren", "Link to copy manually"));
- controls.append(copy,wa,close);dialog.append(title,msg,field,controls);document.body.append(dialog);
+ controls.append(copy,wa);body.append(msg,field,controls);
+ window.RechnerDialogs.shell(dialog,title,body);document.body.append(dialog);
  let address="";
  function openFallback(error=""){
   msg.textContent=error||(offline?calcT("Du teilst den Link zur Online-Ansicht.", "You are sharing a link to the online version."):calcT("Wähle, wie du den Link teilen möchtest.", "Choose how to share the link."));field.hidden=true;
   copy.hidden=wa.hidden=!!error;
   if(!error)wa.href="https://wa.me/?text="+encodeURIComponent(address);
-  if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
+  window.RechnerDialogs.open(dialog,share);
  }
- close.addEventListener("click",()=>{if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");share.focus();});
  copy.addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(address);msg.textContent=calcT("Link kopiert.", "Link copied.");}
   catch{msg.textContent=calcT("Kopiere den Link aus dem markierten Feld.", "Copy the link from the selected field.");field.value=address;field.hidden=false;field.focus();field.select();}
@@ -374,12 +374,8 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
   picker=element("select");picker.disabled=true;field.append(element("span",calcT("Hilfethema", "Help topic")),picker);
   picker.addEventListener("change",showTopic);
   body=element("section");body.className="help-content";body.setAttribute("aria-live","polite");
-  const header=element("div"),close=element("button","×");
-  header.className="help-dialog-header";close.className="help-dialog-close";close.type="button";
-  close.setAttribute("aria-label",calcT("Schließen", "Close"));close.addEventListener("click",()=>helpDialog.close());
-  header.append(heading,close);
-  helpScroll=element("div");helpScroll.className="help-dialog-scroll";helpScroll.append(status,field,body);
-  helpDialog.append(header,helpScroll);
+  helpScroll=element("div");helpScroll.append(status,field,body);
+  window.RechnerDialogs.shell(helpDialog,heading,helpScroll);
   document.body.append(helpDialog);
   helpDialog.addEventListener("close",()=>{
    const address=currentURL();
@@ -388,14 +384,13 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
     if(offline)offline.replaceRoute(address);
     else history.replaceState(history.state,"",address);
    }
-   helpButton.focus({preventScroll:true});
   });
  }
  async function openHelp(){
   if(!helpDialog)createHelpDialog();
   if(helpDialog.open)return;
   const attempt=++opening;
-  helpDialog.showModal();heading.focus({preventScroll:true});
+  window.RechnerDialogs.open(helpDialog,helpButton,{focus:heading});
   if(topics){picker.value=initialTopic;showTopic();return;}
   status.textContent=calcT("Hilfe wird geladen …", "Loading help…");
   try{
