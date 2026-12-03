@@ -28,8 +28,8 @@
 
 ## Kontextbezogene Hilfe
 - Jede Ansicht hat oben rechts einen sichtbaren „?“-Knopf. Er öffnet die Hilfe zur aktuellen Seite und erlaubt den Wechsel zu anderen Hilfethemen, ohne Seite, Eingaben oder Filter zu ändern.
-- Pflegt Texte einmal zentral in `data/hilfe.json` und verwendet die tatsächlichen Namen der Bedienelemente. Schreibt kurz, alltagstauglich und direkt in Du-Form: Was kann ich hier tun, welche Schritte helfen mir, welche wichtige Einschränkung gibt es? Neue Funktionen und umbenannte Knöpfe in der Hilfe nachziehen. Beispiele sollen ausprobierbar sein; Videos sind keine Voraussetzung.
-- Texte online erst bei Öffnung der Hilfe laden. Im Offline-Build die Texte mitliefern und erst bei Öffnung auswerten. Kein zusätzliches Tracking, keine externen Aufrufe für die Hilfe.
+- Pflegt Texte einmal zentral in `docs/help/topics.json` und verwendet die tatsächlichen Namen der Bedienelemente. Schreibt kurz, alltagstauglich und direkt in Du-Form: Was kann ich hier tun, welche Schritte helfen mir, welche wichtige Einschränkung gibt es? Neue Funktionen und umbenannte Knöpfe in der Hilfe nachziehen. Beispiele sollen ausprobierbar sein; Videos sind keine Voraussetzung.
+- Die Bilder gehören nach `docs/help/images/` und werden im passenden Thema im Hilfefenster angezeigt. Jedes Bild in `images` mit `file` (WebP-Dateiname), `alt`, `caption`, `width` und `height` eintragen. Texte online erst beim Öffnen, Bilder erst im angezeigten Thema laden. Der Offline-Build liefert beide mit. Keine externen Aufrufe für die Hilfe.
 - `?hilfe=1` öffnet die Hilfe zur Ansicht direkt; bestehende Abfrageparameter und URL-Fragmente bleiben erhalten. Testet auch die Handybreite, Escape/Schließen, Fokus und die Offline-Datei.
 
 ## Gemeinsamer Projektstandard

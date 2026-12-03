@@ -26,8 +26,12 @@ test("Eine Offline-Datei enthält dieselben fünf Ansichten und alle lokalen Dat
     }
     assert.deepEqual(Object.keys(bundle.data),["kanaele.json","themen.json","upload-dates.json","lernnotizen.json","kurse.json"]);
     assert.equal(bundle.data["kurse.json"].rates.EUR,1);
-    const topics=JSON.parse(bundle.lazyData["hilfe.json"]);
+    const topics=JSON.parse(bundle.lazyData["docs/help/topics.json"]);
     assert.deepEqual(Object.keys(topics),["rechner","graph","themen","umrechnen","lernvideo"]);
+    const example=topics.graph.images[0];
+    assert.ok(example.alt&&example.caption&&example.width>0&&example.height>0);
+    const image=readFileSync(join(__dirname,"docs/help/images",example.file));
+    assert.equal(example.src,"data:image/webp;base64,"+image.toString("base64"));
     for(const [key,topic] of Object.entries(topics)){
       assert.ok(topic.title&&topic.intro&&topic.steps.length>=2);
       assert.ok(Object.values(bundle.entries).some(({html})=>html.includes('data-help-topic="'+key+'"')));

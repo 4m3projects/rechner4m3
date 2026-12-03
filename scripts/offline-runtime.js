@@ -29,10 +29,10 @@
   }
   function readData(input) {
     const url = new URL(String(input), home);
-    const prefix = home.pathname + "data/";
-    const key = url.pathname.slice(prefix.length);
-    if (url.origin !== home.origin || !url.pathname.startsWith(prefix)) return Promise.resolve(new Response(null, {status:404}));
-    const body = Object.hasOwn(bundle.data, key) ? JSON.stringify(bundle.data[key]) : bundle.lazyData?.[key];
+    if (url.origin !== home.origin || !url.pathname.startsWith(home.pathname)) return Promise.resolve(new Response(null, {status:404}));
+    const path = url.pathname.slice(home.pathname.length);
+    const key = path.startsWith("data/") ? path.slice(5) : "";
+    const body = key && Object.hasOwn(bundle.data, key) ? JSON.stringify(bundle.data[key]) : bundle.lazyData?.[path];
     return Promise.resolve(typeof body === "string"
       ? new Response(body, {headers: {"Content-Type":"application/json"}})
       : new Response(null, {status:404}));

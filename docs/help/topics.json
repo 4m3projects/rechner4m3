@@ -16,6 +16,15 @@
       "Tippe auf „+“ oder „−“, um den Bildausschnitt zu ändern. Auf dem Handy geht auch Zoomen mit zwei Fingern; am Rechner nutze Strg oder ⌘ mit dem Mausrad.",
       "Unter „Schnittpunkte und Nullstellen“ stehen Näherungswerte für den sichtbaren Ausschnitt. Tippe auf einen Punkt, um ihn im Graphen hervorzuheben.",
       "Mit „Teilen“ gibst du die aktuell eingegebenen Funktionen als Link weiter."
+    ],
+    "images": [
+      {
+        "file": "parabel.webp",
+        "alt": "Im Graph-Rechner steht links im Feld f(x) die Funktion x^2. Rechts verläuft eine nach oben geöffnete Parabel durch den Ursprung.",
+        "caption": "Beispiel: x^2 in das Feld f(x) eingeben. Rechts siehst du die Parabel.",
+        "width": 1136,
+        "height": 690
+      }
     ]
   },
   "themen": {
