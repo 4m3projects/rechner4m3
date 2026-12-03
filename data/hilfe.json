@@ -1,0 +1,49 @@
+{
+  "rechner": {
+    "title": "Rechner",
+    "intro": "Rechne mit den Tasten auf dem Bildschirm oder deiner Tastatur. Probier zum Beispiel 2 + 3 × 4.",
+    "steps": [
+      "Das Ergebnis erscheint beim Tippen. Drücke „=“ oder Enter, um die Rechnung in den Verlauf zu übernehmen und mit dem Ergebnis weiterzurechnen.",
+      "Wähle „Wissenschaft“ für zusätzliche Tasten wie Wurzel, Sinus oder Potenzen. Mit „Standard“ kommst du zurück.",
+      "Tippe im „Verlauf“ auf einen Eintrag, um die Rechnung wieder einzusetzen. „Verlauf löschen“ leert die Liste nach deiner Bestätigung."
+    ]
+  },
+  "graph": {
+    "title": "Graph",
+    "intro": "Zeichne eine oder mehrere Funktionen. Gib zum Beispiel x² in das erste Feld unter „Funktionen“ ein.",
+    "steps": [
+      "Mit „+ Funktion hinzufügen“ legst du eine zweite Kurve an. Die Bildschirmtasten helfen dir beim Eingeben von x, Potenzen oder Sinus.",
+      "Tippe auf „+“ oder „−“, um den Bildausschnitt zu ändern. Auf dem Handy geht auch Zoomen mit zwei Fingern; am Rechner nutze Strg oder ⌘ mit dem Mausrad.",
+      "Unter „Schnittpunkte und Nullstellen“ stehen Näherungswerte für den sichtbaren Ausschnitt. Tippe auf einen Punkt, um ihn im Graphen hervorzuheben.",
+      "Mit „Teilen“ gibst du die aktuell eingegebenen Funktionen als Link weiter."
+    ]
+  },
+  "themen": {
+    "title": "Themen",
+    "intro": "Finde ein Mathe-Lernvideo nach Thema, Schulklasse oder Kanal.",
+    "steps": [
+      "Tippe einen Begriff wie „Brüche“ in „Alle Lernvideos durchsuchen“ oder wähle unter „Themen entdecken“ ein Thema.",
+      "Unter „Nach Klasse entdecken“ kannst du die Klassenstufe eingrenzen. Sie hilft bei der Orientierung und ist kein fester Lehrplan.",
+      "Klappe „Lernkanäle“ auf. Mit den Häkchen filterst du die Auswahl; der Kanalname öffnet seine eigene Übersicht.",
+      "Tippe auf einen Videotitel, um die Lernvideoseite zu öffnen. Vorschaubilder werden nur mit deiner YouTube-Freigabe geladen."
+    ]
+  },
+  "umrechnen": {
+    "title": "Umrechnen",
+    "intro": "Rechne Einheiten und Währungen um oder löse eine konkrete Formel.",
+    "steps": [
+      "Wähle unter „Einheiten“ eine Größe, zum Beispiel Länge. Gib den „Wert“ ein und wähle die Einheiten bei „Von“ und „Nach“. Das Ergebnis erscheint sofort.",
+      "Unter „Währungen“ siehst du das Datum des verwendeten EZB-Kurses. Offline rechnet die Datei mit dem mitgelieferten Kursstand.",
+      "Öffne „Mathe“, „Physik“ oder „Wirtschaft“, um eine passende Formel auszuwählen. Unter „Informatik“ findest du Zahlensysteme und Aussagenlogik."
+    ]
+  },
+  "lernvideo": {
+    "title": "Lernvideo",
+    "intro": "Auf der Lernvideoseite findest du das Video, eine Zusammenfassung und, wenn vorhanden, Kapitel.",
+    "steps": [
+      "Tippe auf „Player laden“, wenn du YouTube erlauben möchtest. Anschließend startest du das Video mit der Play-Taste. „Auf YouTube ansehen“ öffnet stattdessen das Original.",
+      "Wenn Kapitel eingetragen sind, kannst du durch Antippen direkt an eine Stelle springen. Unter „Passende Werkzeuge“ oder „Ähnliche Videos“ findest du weitere Hilfe, wenn sie verfügbar ist.",
+      "In der Offline-Datei bleiben die Beschreibung und vorhandene Kapitel lesbar. Das Video selbst braucht Internet."
+    ]
+  }
+}

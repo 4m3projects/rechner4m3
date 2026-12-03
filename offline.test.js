@@ -18,6 +18,7 @@ test("Eine Offline-Datei enthält dieselben fünf Ansichten und alle lokalen Dat
       assert.match(html,/<style>.+/s);
       assert.match(html,/class="utility-bar"/);
       assert.match(html,/id="settings-open"/);
+      assert.match(html,/id="help-open" data-help-topic=/);
       assert.match(html,/id="fullscreen-enter"/);
       assert.match(html,/id="fullscreen-exit" hidden/);
       assert.doesNotMatch(html,/<script[^>]+src=|rel="stylesheet"/);
@@ -25,5 +26,11 @@ test("Eine Offline-Datei enthält dieselben fünf Ansichten und alle lokalen Dat
     }
     assert.deepEqual(Object.keys(bundle.data),["kanaele.json","themen.json","upload-dates.json","lernnotizen.json","kurse.json"]);
     assert.equal(bundle.data["kurse.json"].rates.EUR,1);
+    const topics=JSON.parse(bundle.lazyData["hilfe.json"]);
+    assert.deepEqual(Object.keys(topics),["rechner","graph","themen","umrechnen","lernvideo"]);
+    for(const [key,topic] of Object.entries(topics)){
+      assert.ok(topic.title&&topic.intro&&topic.steps.length>=2);
+      assert.ok(Object.values(bundle.entries).some(({html})=>html.includes('data-help-topic="'+key+'"')));
+    }
   } finally { rmSync(temp,{recursive:true,force:true}); }
 });

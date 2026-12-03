@@ -21,10 +21,10 @@ header nav a{padding:.35rem .25rem;text-decoration:none}header nav a:hover{text-
 #share-status{grid-row:3;margin:0}
 .graph-workbench:has(.graph-share[hidden]):has(#share-status[hidden]){grid-template-rows:auto minmax(0,1fr)}
 .graph-workbench:has(.graph-share[hidden]):has(#share-status[hidden])>.graph-grid{grid-row:2}
-.rechner-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand tabs .";align-items:center}
+.rechner-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand tabs actions";align-items:center}
 .rechner-header .brand{grid-area:brand}
 .rechner-header nav{grid-area:tabs;justify-self:center;gap:.22rem clamp(.35rem,1.35vw,1.1rem)}
-@media(max-width:42rem){.rechner-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "tabs";row-gap:.3rem}.rechner-header nav{justify-self:start}}
+@media(max-width:42rem){.rechner-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "tabs tabs";row-gap:.3rem}.rechner-header nav{justify-self:start}}
 html{scroll-padding-top:calc(var(--rechner-sticky-height,7rem) + .4rem)}
 .rechner-sticky{position:sticky;top:0;z-index:20;flex:none;background:var(--chrome);border-bottom:1px solid var(--line);box-shadow:0 6px 16px var(--header-shadow)}
 .rechner-sticky .crumb{margin-inline:auto;width:min(100%,75rem);padding:.35rem calc(clamp(.55rem,2vw,1.3rem) + .4rem);gap:.22rem .65rem}
@@ -174,10 +174,8 @@ body{padding-bottom:var(--utility-height,calc(3.75rem + env(safe-area-inset-bott
 /* Hide the dock without reserving its height; keep an exit in the sticky header. */
 html.page-fullscreen{scroll-padding-bottom:0}
 .page-fullscreen body{padding-bottom:0}
-.page-fullscreen .rechner-header{grid-template-areas:"brand tabs exit"}
-.fullscreen-exit{grid-area:exit;justify-self:end;display:inline-flex;align-items:center;gap:.32rem;min-height:44px;padding:.3rem .6rem;color:var(--mint);font-size:.77rem;line-height:1.15;text-align:center}
+.fullscreen-exit{justify-self:end;display:inline-flex;align-items:center;gap:.32rem;min-height:44px;padding:.3rem .6rem;color:var(--mint);font-size:.77rem;line-height:1.15;text-align:center}
 .fullscreen-exit svg{width:1rem;height:1rem;flex:none}
-@media(max-width:42rem){.page-fullscreen .rechner-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand exit" "tabs tabs"}}
 
 
 /* Light and dark themes use the same semantic colors throughout the app. */
@@ -191,3 +189,16 @@ html.page-fullscreen{scroll-padding-bottom:0}
 /* Marke und Teilen rahmen die Werkzeugleiste ein. */
 .utility-inner>button:nth-child(2){margin-inline-end:auto}
 .utility-inner>button:nth-last-child(2){margin-inline-start:auto}
+
+
+/* Context help sits beside the fullscreen exit, separate from the bottom controls. */
+.rechner-header-actions{grid-area:actions;display:flex;align-items:center;justify-content:flex-end;gap:.35rem}
+.help-open{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid var(--dock-border);border-radius:.55rem;background:var(--dock-control);color:var(--dock-text);font-size:1.15rem;line-height:1;font-weight:800}
+.help-open:hover{background:var(--dock-hover);filter:none}
+.help-dialog{max-height:calc(100dvh - 2rem);overflow:auto;width:min(calc(100% - 1.4rem),34rem)}
+.help-picker{display:grid;gap:.3rem;margin:.75rem 0}
+.help-picker select{min-height:44px;padding:.3rem .55rem;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);color:var(--text);font:inherit}
+.help-content h3{margin:.65rem 0 .35rem;font-size:1.08rem}
+.help-content ol{padding-inline-start:1.45rem;margin:.6rem 0}
+.help-content li+li{margin-top:.4rem}
+.help-dialog h2:focus{outline:none}

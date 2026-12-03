@@ -56,3 +56,7 @@ Die Karten öffnen eine gemeinsame Lernvideoseite mit YouTube-Player nach Freiga
 „Vollbild“ blendet die untere Werkzeugleiste aus. Wenn der Browser echtes Vollbild unterstützt, werden auch seine Leisten ausgeblendet. „Vollbild beenden“ oben oder die Escape-Taste bringt die Werkzeugleiste zurück.
 
 Unter „Einstellungen“ kannst du die Darstellung auf Hell, Dunkel oder System setzen. Die Online-Einstellung bleibt im Browser und gilt auch in Zeit4M3. Die Offline-Datei startet mit dem Systemdesign und verwendet ihre eigenen Sitzungseinstellungen.
+
+### Hilfe
+
+Das „?“ oben rechts zeigt kurze Schritte zur geöffneten Ansicht. Im Hilfedialog kannst du auch andere Themen auswählen. Ein Direktlink mit `?hilfe=1` öffnet die Hilfe zur verlinkten Seite, auch mit weiteren URL-Parametern.

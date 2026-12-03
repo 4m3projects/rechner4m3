@@ -22,7 +22,10 @@ for (const page of pages) {
   entries[page] = {html,scripts};
 }
 const data = Object.fromEntries(await Promise.all(dataFiles.map(async path=>[path,JSON.parse(await read("data/"+path))])));
-const bundle = literal({online,entries,data});
+// Help remains text until it is requested, even within the offline payload.
+const lazyData = {"hilfe.json":await read("data/hilfe.json")};
+JSON.parse(lazyData["hilfe.json"]);
+const bundle = literal({online,entries,data,lazyData});
 await writeFile(destination,`<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rechner4M3 · Offline</title>
