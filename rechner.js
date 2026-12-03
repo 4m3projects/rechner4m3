@@ -225,8 +225,53 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  const share=document.querySelector("#share-page"),yt=document.querySelector("#yt-thumbs"),state=document.querySelector("#yt-thumbs-state");
  const utilityBar=document.querySelector(".utility-bar");
  if(utilityBar&&typeof ResizeObserver==="function"){
-  const setHeight=()=>document.documentElement.style.setProperty("--utility-height",utilityBar.offsetHeight+"px");
+  const setHeight=()=>{if(!utilityBar.hidden)document.documentElement.style.setProperty("--utility-height",utilityBar.offsetHeight+"px");};
   setHeight();new ResizeObserver(setHeight).observe(utilityBar);
+ }
+ const enterFullscreen=document.querySelector("#fullscreen-enter"),exitFullscreen=document.querySelector("#fullscreen-exit");
+ if(enterFullscreen&&exitFullscreen&&utilityBar){
+  const root=document.documentElement;
+  let mode="off";
+  function displayFullscreen(next){
+   if(next===mode)return;
+   const previous=mode;
+   mode=next;
+   exitFullscreen.title=mode==="focus"?"Werkzeugleiste einblenden. Die Browserleisten bleiben sichtbar.":"Vollbild beenden";
+   root.classList.toggle("page-fullscreen",mode!=="off");
+   utilityBar.hidden=mode!=="off";
+   exitFullscreen.hidden=mode==="off";
+   if(previous==="off"&&mode!=="off")exitFullscreen.focus({preventScroll:true});
+   if(mode==="off"&&(document.activeElement===exitFullscreen||document.activeElement===document.body)){
+    enterFullscreen.focus({preventScroll:true});
+   }
+  }
+  async function leaveFullscreen(){
+   if(mode==="native"&&document.fullscreenElement===root){
+    try{await document.exitFullscreen();}catch{return;}
+   }
+   displayFullscreen("off");
+  }
+  document.addEventListener("fullscreenchange",()=>{
+   if(document.fullscreenElement===root)displayFullscreen("native");
+   else if(mode==="native")displayFullscreen("off");
+  });
+  enterFullscreen.addEventListener("click",async()=>{
+   if(mode!=="off")return;
+   if(document.fullscreenEnabled&&typeof root.requestFullscreen==="function"){
+    try{
+     await root.requestFullscreen();
+     if(document.fullscreenElement===root){displayFullscreen("native");return;}
+    }catch{ /* The browser declined; offer the same layout without native fullscreen. */ }
+   }
+   displayFullscreen("focus");
+  });
+  exitFullscreen.addEventListener("click",leaveFullscreen);
+  document.addEventListener("keydown",event=>{
+   if(event.key!=="Escape"||mode==="off"||document.querySelector("dialog[open]"))return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   void leaveFullscreen();
+  },true);
  }
  const offline=window.rechnerOffline;
  if(offline){

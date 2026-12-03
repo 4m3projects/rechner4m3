@@ -128,7 +128,7 @@ if(typeof module!=="undefined")module.exports={parseFunction,findRoots,graphStat
 if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  const $=s=>document.querySelector(s),el=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
  const canvas=$("#graph-canvas"),ctx=canvas.getContext("2d"),panel=$("#function-panel"),list=$("#function-list"),points=$("#point-list"),add=$("#add-function"),angles=$("#angle-mode");
- const colors=["#83eccf","#ffc37d","#aebeff","#ff9bb5","#e5e389","#9cdbff","#ddbaff","#ffb5a9"],names=["f","g","h","p","q","r","s","t"],key="rechner4m3.graph.v1";
+ const colors=Array.from({length:8},(_,index)=>"--curve-"+index),names=["f","g","h","p","q","r","s","t"],key="rechner4m3.graph.v1";
  let rows,degrees,shared,activeInput=null,textKeyboard=false;
  const sharedNote=$("#shared-graph-note");
  const touchMode=window.matchMedia("(pointer: coarse)");
@@ -244,7 +244,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   rows.forEach((value,i)=>{
    const row=el("div","function-row"),input=el("input"),label=el("label"),remove=el("button","row-remove"),error=el("p","row-error");
    input.id="formula-"+i;label.htmlFor=input.id;error.id="formula-error-"+i;input.setAttribute("aria-describedby","function-help "+error.id);
-   input.maxLength=FORMULA_MAX;input.inputMode=touchMode.matches&&!textKeyboard?"none":"text";input.value=value;input.placeholder="z. B. x^2";input.autocomplete="off";input.spellcheck=false;input.style.setProperty("--curve",colors[i]);
+   input.maxLength=FORMULA_MAX;input.inputMode=touchMode.matches&&!textKeyboard?"none":"text";input.value=value;input.placeholder="z. B. x^2";input.autocomplete="off";input.spellcheck=false;input.style.setProperty("--curve","var("+colors[i]+")");
    remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Funktion "+(i+1)+" entfernen");remove.disabled=rows.length===1;
    input.addEventListener("focus",()=>{fitIndex=i;openPad(input);});input.addEventListener("click",()=>openPad(input));
    input.addEventListener("input",()=>{rows[i]=input.value;save();compileRows(i);});
@@ -267,16 +267,17 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const tick=scale=>{const target=65/scale,unit=10**Math.floor(Math.log10(target));return unit*[1,2,5,10].find(n=>n*unit>=target);};
   const stepX=tick(scaleX),stepY=tick(scaleY);
+  const styles=getComputedStyle(canvas),color=name=>styles.getPropertyValue(name).trim();
   const line=(x,y,a,b,color,width=1)=>{ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
   const axisX=Math.min(w-32,Math.max(4,sx(0))),axisY=Math.min(h-20,Math.max(4,sy(0)));
-  ctx.font="11px system-ui";ctx.fillStyle="#a9bed1";
-  for(let i=Math.ceil(minX/stepX);i*stepX<=maxX;i++){const x=i*stepX,j=sx(x);line(j,0,j,h,"#26394c");if(i)ctx.fillText(num(x),j+3,axisY+13);}
-  for(let i=Math.ceil(minY/stepY);i*stepY<=maxY;i++){const y=i*stepY,j=sy(y);line(0,j,w,j,"#26394c");if(i)ctx.fillText(num(y),axisX+3,j-4);}
-  if(minX<=0&&maxX>=0)line(sx(0),0,sx(0),h,"#8299af",1.3);
-  if(minY<=0&&maxY>=0)line(0,sy(0),w,sy(0),"#8299af",1.3);
-  ctx.fillStyle="#f0f7ff";ctx.fillText("x",w-16,axisY-6<10?axisY+13:axisY-6);ctx.fillText("y",axisX+6,13);
+  ctx.font="11px system-ui";ctx.fillStyle=color("--graph-tick");
+  for(let i=Math.ceil(minX/stepX);i*stepX<=maxX;i++){const x=i*stepX,j=sx(x);line(j,0,j,h,color("--graph-grid"));if(i)ctx.fillText(num(x),j+3,axisY+13);}
+  for(let i=Math.ceil(minY/stepY);i*stepY<=maxY;i++){const y=i*stepY,j=sy(y);line(0,j,w,j,color("--graph-grid"));if(i)ctx.fillText(num(y),axisX+3,j-4);}
+  if(minX<=0&&maxX>=0)line(sx(0),0,sx(0),h,color("--graph-axis"),1.3);
+  if(minY<=0&&maxY>=0)line(0,sy(0),w,sy(0),color("--graph-axis"),1.3);
+  ctx.fillStyle=color("--text");ctx.fillText("x",w-16,axisY-6<10?axisY+13:axisY-6);ctx.fillText("y",axisX+6,13);
   for(const f of fns){
-   ctx.beginPath();ctx.strokeStyle=f.color;ctx.lineWidth=2;let prev;
+   ctx.beginPath();ctx.strokeStyle=color(f.color);ctx.lineWidth=2;let prev;
    const samples=Math.min(1600,Math.max(320,Math.ceil(w)));
    for(let i=0;i<=samples;i++){
     const x=minX+(maxX-minX)*i/samples,y=sy(f.fn(x));if(!Number.isFinite(y)){prev=undefined;continue;}
@@ -288,7 +289,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   }
   for(const m of marks){
    if(m.x<minX||m.x>maxX||m.y<minY||m.y>maxY)continue;
-   ctx.beginPath();ctx.arc(sx(m.x),sy(m.y),m===selected?6:3.5,0,2*Math.PI);ctx.fillStyle=m===selected?"#fff":m.color;ctx.fill();ctx.strokeStyle="#0a1420";ctx.lineWidth=1.5;ctx.stroke();
+   ctx.beginPath();ctx.arc(sx(m.x),sy(m.y),m===selected?6:3.5,0,2*Math.PI);ctx.fillStyle=color(m===selected?"--graph-selected":m.color);ctx.fill();ctx.strokeStyle=color("--graph");ctx.lineWidth=1.5;ctx.stroke();
   }
   $("#range-label").textContent="x: "+num(minX)+" bis "+num(maxX)+" · y: "+num(minY)+" bis "+num(maxY);
  }
@@ -324,6 +325,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   if(capped)msg("Auf 60 Punkte begrenzt. Zoome für weitere Details hinein.");
   draw();
  }
+ window.addEventListener("4m3:theme",draw);
  function refresh(){cancelAnimationFrame(job);job=requestAnimationFrame(draw);clearTimeout(timer);timer=setTimeout(computePoints,120);}
  function applyFit(){
   if(!autoView)return;
