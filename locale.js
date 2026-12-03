@@ -179,6 +179,8 @@
     }
     picker.append(summary,options);help.before(picker);
     picker.addEventListener("keydown",event=>{
+      // Do not feed menu keystrokes to the global calculator shortcuts.
+      event.stopPropagation();
       if(event.key==="Escape"&&picker.open){picker.open=false;summary.focus();}
     });
     document.addEventListener("click",event=>{if(picker.open&&!picker.contains(event.target))picker.open=false;});
