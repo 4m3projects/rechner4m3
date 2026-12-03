@@ -166,8 +166,8 @@ body{padding-bottom:var(--utility-height,calc(3.75rem + env(safe-area-inset-bott
 .utility-bar .yt-trigger>span{overflow-wrap:normal}
 @media(max-width:27rem){
   .utility-bar{padding-inline:max(4px,env(safe-area-inset-left,0px)) max(4px,env(safe-area-inset-right,0px))}
-  .utility-inner{gap:3px}
-  .utility-bar .yt-trigger{padding-inline:3px;font-size:.75rem}
+  .utility-inner{gap:2px}
+  .utility-bar .yt-trigger{box-sizing:border-box;flex:0 0 78px;width:78px;padding-inline:0;font-size:.70rem}
   .utility-bar .yt-trigger svg{display:none}
 }
 
