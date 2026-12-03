@@ -189,5 +189,5 @@ html.page-fullscreen{scroll-padding-bottom:0}
 .settings-options input{width:auto;margin:0;accent-color:var(--mint)}
 
 /* Marke und Teilen rahmen die Werkzeugleiste ein. */
-.utility-inner>a:first-child{margin-inline-end:auto}
-.utility-inner>button:last-child{margin-inline-start:auto}
+.utility-inner>button:nth-child(2){margin-inline-end:auto}
+.utility-inner>button:nth-last-child(2){margin-inline-start:auto}
