@@ -52,3 +52,7 @@ Die Karten öffnen eine gemeinsame Lernvideoseite mit YouTube-Player nach Freiga
 ### Offline verwenden
 
 „Offline speichern“ lädt den Rechner, den Graphen, den Umrechner und den Lernkatalog in einer einzigen HTML-Datei herunter. Öffne diese Datei im Browser. YouTube-Videos und Vorschaubilder sind offline nicht verfügbar, Beschreibungen und vorhandene Kapitel aber schon. Die Währungsrechnung nutzt den mitgelieferten datierten EZB-Stand. Die Datei enthält weder deinen Online-Rechenverlauf noch deine Einstellungen. Offline-Verlauf und Einstellungen bleiben während der Sitzung verfügbar. Teilen erzeugt einen Link zur Online-Ansicht.
+
+„Vollbild“ blendet die untere Werkzeugleiste aus. Wenn der Browser echtes Vollbild unterstützt, werden auch seine Leisten ausgeblendet. „Vollbild beenden“ oben oder die Escape-Taste bringt die Werkzeugleiste zurück.
+
+Unter „Einstellungen“ kannst du die Darstellung auf Hell, Dunkel oder System setzen. Die Online-Einstellung bleibt im Browser und gilt auch in Zeit4M3. Die Offline-Datei startet mit dem Systemdesign und verwendet ihre eigenen Sitzungseinstellungen.

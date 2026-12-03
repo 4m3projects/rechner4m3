@@ -17,6 +17,9 @@ test("Eine Offline-Datei enthält dieselben fünf Ansichten und alle lokalen Dat
     for (const {html,scripts} of Object.values(bundle.entries)) {
       assert.match(html,/<style>.+/s);
       assert.match(html,/class="utility-bar"/);
+      assert.match(html,/id="settings-open"/);
+      assert.match(html,/id="fullscreen-enter"/);
+      assert.match(html,/id="fullscreen-exit" hidden/);
       assert.doesNotMatch(html,/<script[^>]+src=|rel="stylesheet"/);
       assert.ok(scripts.length >= 1);
     }

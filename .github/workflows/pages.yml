@@ -23,7 +23,7 @@ jobs:
       - name: Statische Website bereitstellen
         run: |
           mkdir -p dist
-          cp index.html graph.html themen.html umrechner.html lernvideo.html style.css rechner.js graph.js themen.js umrechner.js lernvideo.js dist/
+          cp index.html graph.html themen.html umrechner.html lernvideo.html style.css theme.js rechner.js graph.js themen.js umrechner.js lernvideo.js dist/
           mkdir -p dist/data
           cp data/kanaele.json data/themen.json data/upload-dates.json data/lernnotizen.json dist/data/
           node scripts/refresh-rates.mjs dist/data/kurse.json

@@ -48,6 +48,7 @@
     frame?.remove();
     frame = document.createElement("iframe");
     frame.title = "Rechner4M3 Offline";
+    frame.allowFullscreen = true;
     // An about:blank document inherits this file's origin. A canonical base
     // resolves links, while application data and navigation stay in this file.
     document.body.append(frame);
