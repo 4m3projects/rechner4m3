@@ -30,6 +30,7 @@
 - Jede Ansicht hat oben rechts einen sichtbaren „?“-Knopf. Er öffnet die Hilfe zur aktuellen Seite und erlaubt den Wechsel zu anderen Hilfethemen, ohne Seite, Eingaben oder Filter zu ändern.
 - Pflegt Texte einmal zentral in `docs/help/topics.json` und verwendet die tatsächlichen Namen der Bedienelemente. Schreibt kurz, alltagstauglich und direkt in Du-Form: Was kann ich hier tun, welche Schritte helfen mir, welche wichtige Einschränkung gibt es? Neue Funktionen und umbenannte Knöpfe in der Hilfe nachziehen. Beispiele sollen ausprobierbar sein; Videos sind keine Voraussetzung.
 - Die Bilder gehören nach `docs/help/images/` und werden im passenden Thema im Hilfefenster angezeigt. Jedes Bild in `images` mit `file` (WebP-Dateiname), `alt`, `caption`, `width` und `height` eintragen. Texte online erst beim Öffnen, Bilder erst im angezeigten Thema laden. Der Offline-Build liefert beide mit. Keine externen Aufrufe für die Hilfe.
+- Nutzt für Hilfe-Pop-ups den gemeinsamen 4M3-Standard: Titel und Schließknopf „×“ oben rechts bleiben sichtbar, nur der Inhalt scrollt. Schließknopf mindestens 44 × 44 CSS-Pixel, mit zugänglichem Namen „Schließen“, sichtbarem Tastaturfokus und Rückkehr zum Auslöser. Nutzt das eingestellte Farbschema und begrenzt das Fenster auf rund 90 Prozent der sichtbaren Höhe.
 - `?hilfe=1` öffnet die Hilfe zur Ansicht direkt; bestehende Abfrageparameter und URL-Fragmente bleiben erhalten. Testet auch die Handybreite, Escape/Schließen, Fokus und die Offline-Datei.
 
 ## Gemeinsamer Projektstandard
