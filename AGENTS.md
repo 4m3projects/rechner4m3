@@ -31,3 +31,8 @@
 - Pflegt Texte einmal zentral in `data/hilfe.json` und verwendet die tatsächlichen Namen der Bedienelemente. Schreibt kurz, alltagstauglich und direkt in Du-Form: Was kann ich hier tun, welche Schritte helfen mir, welche wichtige Einschränkung gibt es? Neue Funktionen und umbenannte Knöpfe in der Hilfe nachziehen. Beispiele sollen ausprobierbar sein; Videos sind keine Voraussetzung.
 - Texte online erst bei Öffnung der Hilfe laden. Im Offline-Build die Texte mitliefern und erst bei Öffnung auswerten. Kein zusätzliches Tracking, keine externen Aufrufe für die Hilfe.
 - `?hilfe=1` öffnet die Hilfe zur Ansicht direkt; bestehende Abfrageparameter und URL-Fragmente bleiben erhalten. Testet auch die Handybreite, Escape/Schließen, Fokus und die Offline-Datei.
+
+## Gemeinsamer Projektstandard
+
+- Bei neuen 4M3-Repositories und größeren Änderungen den [4M3-Projektstandard](https://github.com/4m3projects/4m3projects.github.io/blob/main/docs/4m3-projektstandard.md) anwenden: Zweck und Sichtbarkeit klären, README und KI-Anweisungen pflegen, Tests dokumentieren und den vereinbarten Veröffentlichungsweg prüfen.
+- Hilfe bei neuen Bedienfunktionen gleich mitliefern und bei Änderungen im selben Pull Request aktualisieren. Nutze aktuelle, lokal gespeicherte Screenshots mit Beispieldaten, wenn sie einen Handgriff klarer machen. Gib Alternativtext und Bildunterschrift an; der Text muss auch ohne Bilder verständlich sein.
