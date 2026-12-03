@@ -1,10 +1,13 @@
 "use strict";
+const graphLocale=globalThis.RechnerLocale;
+const graphT=(de,en)=>graphLocale?.english?en:de;
+
 const parser = typeof module === "undefined" ? compile : require("./rechner.js").compile;
 function parseFunction(text, fallback="f", degrees=false){
  const left=text.match(/^\s*(?:([a-z][a-z0-9_]*)\s*\(\s*x\s*\)|(y))\s*=\s*/i);
  const expr=left ? text.slice(left[0].length) : text;
- if(/\bans\b/i.test(expr))throw Error("Verwende x anstelle von Ans.");
- if(/^\s*[·×*]/u.test(expr))throw Error("Eine Multiplikation braucht links einen Wert. Für x wähle die Taste „x“, nicht „·“.");
+ if(/\bans\b/i.test(expr))throw Error(graphT("Verwende x anstelle von Ans.", "Use x instead of Ans."));
+ if(/^\s*[·×*]/u.test(expr))throw Error(graphT("Eine Multiplikation braucht links einen Wert. Für x wähle die Taste „x“, nicht „·“.", "Multiplication needs a value on the left. To enter x, choose “x”, not “·”."));
  const formula=parser(expr.replace(/·/g,"*"),{variable:true});
  return {name:left?.[1]||left?.[2]||fallback,expr,fn:x=>{
   try{return formula({x,degrees});}catch{return NaN;}
@@ -142,25 +145,25 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  readGraph();
  const touchPoints=new Map();
  let view={x:0,y:0,zoom:1},fns=[],marks=[],selected=null,drag=null,job,timer,fitTimer,fitIndex=0,autoView=true;
- const graphFormat=new Intl.NumberFormat("de-DE",{maximumSignificantDigits:6,useGrouping:false});
+ const graphFormat=new Intl.NumberFormat(graphLocale?.locale??"de-DE",{maximumSignificantDigits:6,useGrouping:false});
  const num=x=>Math.abs(x)<1e-7?"0":graphFormat.format(x);
  const save=()=>{
   if(!shared)try{(window.rechnerOffline?.storage??localStorage).setItem(key,JSON.stringify({rows,degrees}));}catch{}
  };
  const pad=el("div","graph-keypad"),padHead=el("div","graph-pad-head"),padTitle=el("span"),native=el("button"),closePad=el("button");
- pad.id="graph-keypad";pad.setAttribute("role","group");pad.setAttribute("aria-label","Mathematische Tastatur");
- padTitle.textContent="Mathe-Tastatur";native.type=closePad.type="button";closePad.textContent="Schließen";
+ pad.id="graph-keypad";pad.setAttribute("role","group");pad.setAttribute("aria-label",graphT("Mathematische Tastatur", "Math keyboard"));
+ padTitle.textContent=graphT("Mathe-Tastatur", "Math keyboard");native.type=closePad.type="button";closePad.textContent=graphT("Schließen", "Close");
  padHead.append(padTitle,native,closePad);pad.append(padHead);
  const basic=[
-  ["x","insert","x","Variable x"],["x²","insert","²","Quadrieren"],["xʸ","wrap","^","Potenz"],["C","clear","","Funktion leeren"],["⌫","back","","Zeichen löschen"],
-  ["7"],["8"],["9"],["÷","insert","÷","Geteilt"],["←","left","","Cursor nach links"],
-  ["4"],["5"],["6"],["·","insert","·","Mal"],["→","right","","Cursor nach rechts"],
-  ["1"],["2"],["3"],["−","insert","−","Minus"],["(","insert","(","Klammer auf"],
-  ["0","insert","0",null,true],[",","insert",",","Dezimalkomma"],["+","insert","+","Plus"],[")","insert",")","Klammer zu"]
+  ["x","insert","x","Variable x"],["x²","insert","²",graphT("Quadrieren", "Square")],["xʸ","wrap","^",graphT("Potenz", "Power")],["C","clear","",graphT("Funktion leeren", "Clear function")],["⌫","back","",graphT("Zeichen löschen", "Delete character")],
+  ["7"],["8"],["9"],["÷","insert","÷",graphT("Geteilt", "Divide")],["←","left","",graphT("Cursor nach links", "Move cursor left")],
+  ["4"],["5"],["6"],["·","insert","·",graphT("Mal", "Multiply")],["→","right","",graphT("Cursor nach rechts", "Move cursor right")],
+  ["1"],["2"],["3"],["−","insert","−","Minus"],["(","insert","(",graphT("Klammer auf", "Open parenthesis")],
+  ["0","insert","0",null,true],[graphLocale?.english?".":",","insert",graphLocale?.english?".":",",graphT("Dezimalkomma", "Decimal point")],["+","insert","+","Plus"],[")","insert",")",graphT("Klammer zu", "Close parenthesis")]
  ];
  const scientific=[
-  ["sin","wrap","sin","Sinus"],["cos","wrap","cos","Kosinus"],["tan","wrap","tan","Tangens"],["√","wrap","sqrt","Quadratwurzel"],["|x|","wrap","abs","Betrag"],
-  ["ln","wrap","ln","Natürlicher Logarithmus"],["log","wrap","log","Zehnerlogarithmus"],["exp","wrap","exp","Exponentialfunktion"],["π","insert","π","Pi"],["e","insert","e","Eulersche Zahl"]
+  ["sin","wrap","sin",graphT("Sinus", "Sine")],["cos","wrap","cos",graphT("Kosinus", "Cosine")],["tan","wrap","tan",graphT("Tangens", "Tangent")],["√","wrap","sqrt",graphT("Quadratwurzel", "Square root")],["|x|","wrap","abs",graphT("Betrag", "Absolute value")],
+  ["ln","wrap","ln",graphT("Natürlicher Logarithmus", "Natural logarithm")],["log","wrap","log",graphT("Zehnerlogarithmus", "Base-10 logarithm")],["exp","wrap","exp",graphT("Exponentialfunktion", "Exponential function")],["π","insert","π","Pi"],["e","insert","e",graphT("Eulersche Zahl", "Euler’s number")]
  ];
  function keyGroup(keys){
   const grid=el("div","graph-pad-keys");
@@ -184,12 +187,12 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  pad.append(keyGroup(basic));
  const extra=el("details","graph-pad-extra"),extraTitle=el("summary");
  pad.append(keyGroup(scientific.slice(0,5)));
- extraTitle.textContent="Weitere Funktionen und Konstanten";extra.append(extraTitle,keyGroup(scientific.slice(5)));pad.append(extra);
+ extraTitle.textContent=graphT("Weitere Funktionen und Konstanten", "More functions and constants");extra.append(extraTitle,keyGroup(scientific.slice(5)));pad.append(extra);
  // Pointer taps keep the caret in the field; Tab still reaches the keypad buttons.
  pad.addEventListener("pointerdown",e=>{if(e.target.closest("[data-math-key]")&&document.activeElement===activeInput)e.preventDefault();});
  function setInputMode(){
   native.hidden=!touchMode.matches;
-  native.textContent=textKeyboard?"Mathe statt Handy-Tastatur":"Handy-Tastatur";
+  native.textContent=textKeyboard?graphT("Mathe statt Handy-Tastatur", "Use math keyboard"):graphT("Handy-Tastatur", "Use device keyboard");
   native.setAttribute("aria-pressed",String(textKeyboard));
   list.querySelectorAll("input").forEach(i=>i.inputMode=touchMode.matches&&!textKeyboard?"none":"text");
  }
@@ -211,10 +214,10 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  list.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeInput){e.preventDefault();hidePad(true);}});
  window.addEventListener("rechner4m3:share",e=>{
   if(!fns.length||rows.filter(v=>v.trim()).length!==fns.length){
-   e.detail.error="Gib mindestens eine gültige Funktion ein und korrigiere fehlerhafte Felder.";return;
+   e.detail.error=graphT("Gib mindestens eine gültige Funktion ein und korrigiere fehlerhafte Felder.", "Enter at least one valid function and correct any errors.");return;
   }
   e.detail.url=graphLink((window.rechnerOffline?.url??location).href,rows,degrees);
-  e.detail.title="Funktionen · Rechner4M3";
+  e.detail.title=graphT("Funktionen · Rechner4M3", "Functions · Rechner4M3");
  });
  $("#own-functions").addEventListener("click",e=>{
   e.preventDefault();const url=new URL((window.rechnerOffline?.url??location).href);url.hash="";if(window.rechnerOffline)window.rechnerOffline.replaceRoute(url);else history.replaceState(null,"",url);readGraph();renderRows();$("#share-page").focus();
@@ -230,7 +233,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
    try{const f=parseFunction(rows[i],names[i],degrees);f.color=colors[i];f.index=i;label.textContent=f.name==="y"?"y · "+names[i]+"(x)":f.name+"(x)";f.name=f.name==="y"?names[i]:f.name;fns.push(f);}
    catch(e){error.textContent=e.message;input.setAttribute("aria-invalid","true");}
   });
-  angles.textContent=degrees?"DEG":"RAD";angles.setAttribute("aria-label",degrees?"Winkeleinheit: Grad":"Winkeleinheit: Bogenmaß");
+  angles.textContent=degrees?"DEG":"RAD";angles.setAttribute("aria-label",degrees?graphT("Winkeleinheit: Grad", "Angle unit: degrees"):graphT("Winkeleinheit: Bogenmaß", "Angle unit: radians"));
   const fitButton=$("#fit-view");fitButton.disabled=!fns.length;
   if(edited!==undefined&&fns.some(f=>f.index===edited))fitIndex=edited;
   if(autoView&&fns.length){
@@ -244,8 +247,8 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   rows.forEach((value,i)=>{
    const row=el("div","function-row"),input=el("input"),label=el("label"),remove=el("button","row-remove"),error=el("p","row-error");
    input.id="formula-"+i;label.htmlFor=input.id;error.id="formula-error-"+i;input.setAttribute("aria-describedby","function-help "+error.id);
-   input.maxLength=FORMULA_MAX;input.inputMode=touchMode.matches&&!textKeyboard?"none":"text";input.value=value;input.placeholder="z. B. x^2";input.autocomplete="off";input.spellcheck=false;input.style.setProperty("--curve","var("+colors[i]+")");
-   remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Funktion "+(i+1)+" entfernen");remove.disabled=rows.length===1;
+   input.maxLength=FORMULA_MAX;input.inputMode=touchMode.matches&&!textKeyboard?"none":"text";input.value=value;input.placeholder=graphT("z. B. x^2", "e.g. x^2");input.autocomplete="off";input.spellcheck=false;input.style.setProperty("--curve","var("+colors[i]+")");
+   remove.type="button";remove.textContent="×";remove.setAttribute("aria-label",graphLocale?.english?"Remove function "+(i+1):"Funktion "+(i+1)+" entfernen");remove.disabled=rows.length===1;
    input.addEventListener("focus",()=>{fitIndex=i;openPad(input);});input.addEventListener("click",()=>openPad(input));
    input.addEventListener("input",()=>{rows[i]=input.value;save();compileRows(i);});
    remove.addEventListener("click",()=>{rows.splice(i,1);save();renderRows(Math.min(i,rows.length-1));});
@@ -291,7 +294,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
    if(m.x<minX||m.x>maxX||m.y<minY||m.y>maxY)continue;
    ctx.beginPath();ctx.arc(sx(m.x),sy(m.y),m===selected?6:3.5,0,2*Math.PI);ctx.fillStyle=color(m===selected?"--graph-selected":m.color);ctx.fill();ctx.strokeStyle=color("--graph");ctx.lineWidth=1.5;ctx.stroke();
   }
-  $("#range-label").textContent="x: "+num(minX)+" bis "+num(maxX)+" · y: "+num(minY)+" bis "+num(maxY);
+  $("#range-label").textContent="x: "+num(minX)+graphT(" bis ", " to ")+num(maxX)+" · y: "+num(minY)+graphT(" bis ", " to ")+num(maxY);
  }
  function computePoints(){
   const {minX,maxX,minY,maxY}=geometry();marks=[];points.replaceChildren();let capped=false;
@@ -304,25 +307,25 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   for(let i=0;i<fns.length;i++){
    const f=fns[i],r=findRoots(f.fn,minX,maxX,{limit:61});
    if(minY<=0&&maxY>=0){
-    if(r.constantZero)msg(f.name+": liegt im untersuchten Ausschnitt auf der x-Achse.");
-    else r.points.forEach(x=>point(x,0,f.name+" · Nullstelle",f.color));
+    if(r.constantZero)msg(f.name+graphT(": liegt im untersuchten Ausschnitt auf der x-Achse.", ": lies on the x-axis in the current view."));
+    else r.points.forEach(x=>point(x,0,f.name+graphT(" · Nullstelle", " · Root"),f.color));
    }
    const y=f.fn(0);
-   if(minX<=0&&maxX>=0&&Math.abs(y)>1e-10)point(0,y,f.name+" · y-Achse",f.color,true);
+   if(minX<=0&&maxX>=0&&Math.abs(y)>1e-10)point(0,y,f.name+graphT(" · y-Achse", " · y-intercept"),f.color,true);
    for(let j=0;j<i;j++){
     const g=fns[j],d=findRoots(x=>f.fn(x)-g.fn(x),minX,maxX,{limit:61});
-    if(d.constantZero)msg(g.name+" und "+f.name+": im untersuchten Ausschnitt numerisch deckungsgleich.");
+    if(d.constantZero)msg(g.name+graphT(" und ", " and ")+f.name+graphT(": im untersuchten Ausschnitt numerisch deckungsgleich.", ": numerically identical in the current view."));
     else d.points.forEach(x=>point(x,f.fn(x),g.name+" ∩ "+f.name,f.color,true));
    }
   }
-  if(!marks.length&&!points.children.length)msg("Keine Punkte im Ausschnitt gefunden.");
+  if(!marks.length&&!points.children.length)msg(graphT("Keine Punkte im Ausschnitt gefunden.", "No points found in the current view."));
   if(!marks.includes(selected))selected=null;
   for(const m of marks){
    const b=el("button","point"),text=el("span"),value=el("span");b.type="button";b.setAttribute("aria-pressed","false");
    text.textContent=m.label;value.textContent="("+num(m.x)+" | "+num(m.y)+")";b.append(text,value);points.append(b);
    b.addEventListener("click",()=>{selected=m;points.querySelectorAll("button").forEach(k=>k.setAttribute("aria-pressed",String(k===b)));draw();});
   }
-  if(capped)msg("Auf 60 Punkte begrenzt. Zoome für weitere Details hinein.");
+  if(capped)msg(graphT("Auf 60 Punkte begrenzt. Zoome für weitere Details hinein.", "Limited to 60 points. Zoom in for more detail."));
   draw();
  }
  window.addEventListener("4m3:theme",draw);

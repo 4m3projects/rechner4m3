@@ -60,3 +60,7 @@ Unter „Einstellungen“ kannst du die Darstellung auf Hell, Dunkel oder System
 ### Hilfe
 
 Das „?“ oben rechts zeigt kurze Schritte zur geöffneten Ansicht. Passende Screenshots erscheinen direkt im Dialog, auch in der Offline-Datei. Texte stehen in `docs/help/topics.json`, die Bilder daneben in `docs/help/images/`. Im Hilfedialog kannst du auch andere Themen auswählen. Ein Direktlink mit `?hilfe=1` öffnet die Hilfe zur verlinkten Seite, auch mit weiteren URL-Parametern.
+
+## English interface
+
+Open [Rechner4M3 in English](https://4m3projects.github.io/rechner4m3/?lang=en) or use the language menu beside Help. The calculator, graph, converter, settings and contextual help are available in German and English. The German-only lesson catalogue stays on the German site. English navigation and shared links keep `lang=en` without changing the existing formula or graph link formats. The single-file offline version includes both languages; use the same menu to switch.
