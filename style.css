@@ -187,3 +187,7 @@ html.page-fullscreen{scroll-padding-bottom:0}
 .settings-options legend{padding-inline:.25rem;font-weight:700}
 .settings-options label{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:0 .45rem;border-radius:.42rem;background:var(--key);cursor:pointer}
 .settings-options input{width:auto;margin:0;accent-color:var(--mint)}
+
+/* Marke und Teilen rahmen die Werkzeugleiste ein. */
+.utility-inner>a:first-child{margin-inline-end:auto}
+.utility-inner>button:last-child{margin-inline-start:auto}
