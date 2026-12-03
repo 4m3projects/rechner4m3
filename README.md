@@ -59,4 +59,4 @@ Unter „Einstellungen“ kannst du die Darstellung auf Hell, Dunkel oder System
 
 ### Hilfe
 
-Das „?“ oben rechts zeigt kurze Schritte zur geöffneten Ansicht. Im Hilfedialog kannst du auch andere Themen auswählen. Ein Direktlink mit `?hilfe=1` öffnet die Hilfe zur verlinkten Seite, auch mit weiteren URL-Parametern.
+Das „?“ oben rechts zeigt kurze Schritte zur geöffneten Ansicht. Passende Screenshots erscheinen direkt im Dialog, auch in der Offline-Datei. Texte stehen in `docs/help/topics.json`, die Bilder daneben in `docs/help/images/`. Im Hilfedialog kannst du auch andere Themen auswählen. Ein Direktlink mit `?hilfe=1` öffnet die Hilfe zur verlinkten Seite, auch mit weiteren URL-Parametern.

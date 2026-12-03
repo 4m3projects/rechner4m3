@@ -201,4 +201,7 @@ html.page-fullscreen{scroll-padding-bottom:0}
 .help-content h3{margin:.65rem 0 .35rem;font-size:1.08rem}
 .help-content ol{padding-inline-start:1.45rem;margin:.6rem 0}
 .help-content li+li{margin-top:.4rem}
+.help-example{margin:1rem 0 0}
+.help-example img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.55rem}
+.help-example figcaption{margin-top:.4rem;color:var(--muted);font-size:.875rem}
 .help-dialog h2:focus{outline:none}

@@ -327,11 +327,12 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
 if(typeof document!=="undefined"&&document.querySelector("#help-open")){
  const helpButton=document.querySelector("#help-open"),initialTopic=helpButton.dataset.helpTopic;
  const offline=window.rechnerOffline;
+ const helpPath="./docs/help/";
  const currentURL=()=>new URL((offline?.url??location).href);
  let helpDialog,heading,picker,body,status,topics,request,opening=0;
  const element=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node;};
  function loadHelp(){
-  if(!request)request=(offline?.readData??fetch)("./data/hilfe.json").then(response=>{
+  if(!request)request=(offline?.readData??fetch)(helpPath+"topics.json").then(response=>{
    if(!response.ok)throw Error("Hilfetexte fehlen");
    return response.json();
   }).then(entries=>{
@@ -346,6 +347,15 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
   const list=element("ol");
   topic.steps.forEach(step=>list.append(element("li",step)));
   body.replaceChildren(element("h3",topic.title),element("p",topic.intro),list);
+  for(const image of topic.images??[]){
+   if(!/^[a-z0-9][a-z0-9-]*\.webp$/.test(image.file))continue;
+   const source=offline?image.src:helpPath+"images/"+image.file;
+   if(!source)continue;
+   const figure=element("figure");figure.className="help-example";
+   const picture=element("img");picture.alt=image.alt;picture.width=image.width;picture.height=image.height;
+   picture.loading="lazy";picture.decoding="async";picture.src=source;
+   figure.append(picture,element("figcaption",image.caption));body.append(figure);
+  }
  }
  function createHelpDialog(){
   helpDialog=element("dialog");helpDialog.id="context-help";helpDialog.className="share-dialog help-dialog";
