@@ -27,6 +27,7 @@ jobs:
           mkdir -p dist/data
           cp data/kanaele.json data/themen.json data/upload-dates.json data/lernnotizen.json dist/data/
           node scripts/refresh-rates.mjs dist/data/kurse.json
+          node scripts/build-offline.mjs dist dist/rechner4m3-offline.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

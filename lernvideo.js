@@ -56,15 +56,15 @@ function learningPath(id,seconds=0){
 if(typeof module!=="undefined")module.exports={learningTools,learningChapters,learningPlayer,learningThumbnail,learningPath,relatedLearning};
 if(typeof document!=="undefined"&&document.querySelector("#learning-root")){
  const $=s=>document.querySelector(s),el=(tag,value)=>Object.assign(document.createElement(tag),value?{textContent:value}:{});
- const params=new URLSearchParams(location.search),id=params.get("v")??"",status=$("#video-status");
- const read=url=>fetch(url).then(r=>{if(!r.ok)throw Error();return r.json();});
+ const params=new URLSearchParams((window.rechnerOffline?.url??location).search),id=params.get("v")??"",status=$("#video-status");
+ const read=url=>(window.rechnerOffline?.readData??fetch)(url).then(r=>{if(!r.ok)throw Error();return r.json();});
  function link(text,href){const a=el("a",text);a.href=href;return a;}
  const catalogPath=(p={})=>"./themen.html?"+new URLSearchParams(p);
  const clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
  let ready=false,current=0,title="Lernvideo",consent=false;
  window.addEventListener("rechner4m3:share",e=>{
   if(!ready){e.detail.error="Dieses Lernvideo ist noch nicht verfügbar.";return;}
-  e.detail.url=new URL(learningPath(id,current),location.href).href;e.detail.title=title+" · Rechner4M3";
+  e.detail.url=new URL(learningPath(id,current),(window.rechnerOffline?.url??location).href).href;e.detail.title=title+" · Rechner4M3";
  });
  function init(row,ch,date,note,rows,channels){
   title=row[2];document.title=title+" · Rechner4M3";$("#video-title").textContent=title;
@@ -86,8 +86,8 @@ if(typeof document!=="undefined"&&document.querySelector("#learning-root")){
   function showPlayer(){
    const u=new URL("https://www.youtube.com/watch");u.searchParams.set("v",id);
    if(current)u.searchParams.set("t",String(current)+"s");
-   external.href=u.href;enable.hidden=consent;
-   $("#video-privacy").textContent=consent?"Starte das Video mit der Play-Taste im Player. Falls YouTube das Einbetten nicht erlaubt, nutze den YouTube-Link.":"Der Player wird von YouTube bereitgestellt und erst mit deiner Freigabe geladen. Die Freigabe gilt auch für Vorschaubilder.";
+   external.href=u.href;enable.hidden=consent||!!window.rechnerOffline;
+   $("#video-privacy").textContent=window.rechnerOffline?"Das Video ist nur auf YouTube mit Internetverbindung verfügbar. Beschreibung und Kapitel sind hier offline abrufbar.":consent?"Starte das Video mit der Play-Taste im Player. Falls YouTube das Einbetten nicht erlaubt, nutze den YouTube-Link.":"Der Player wird von YouTube bereitgestellt und erst mit deiner Freigabe geladen. Die Freigabe gilt auch für Vorschaubilder.";
    frame.replaceChildren();
    if(consent){
     const player=el("iframe");player.title="YouTube-Player: "+title;player.referrerPolicy="strict-origin-when-cross-origin";
@@ -105,8 +105,8 @@ if(typeof document!=="undefined"&&document.querySelector("#learning-root")){
     button.append(el("strong",clock(seconds)),document.createTextNode(" "+label));
     if(typeof detail==="string"&&detail)li.append(el("p",detail));
     button.addEventListener("click",()=>{
-     current=seconds;history.replaceState(null,"",learningPath(id,current));showPlayer();
-     if(consent)frame.scrollIntoView({block:"start"});else enable.focus();
+     current=seconds;if(window.rechnerOffline)window.rechnerOffline.replaceRoute(learningPath(id,current));else history.replaceState(null,"",learningPath(id,current));showPlayer();
+     if(consent)frame.scrollIntoView({block:"start"});else (window.rechnerOffline?external:enable).focus();
     });
     li.prepend(button);ol.append(li);
    }

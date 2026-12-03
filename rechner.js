@@ -96,7 +96,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  const clearHistory=document.querySelector("#clear-history"),historyDialog=document.querySelector("#history-dialog");
  function readHistory(fallback=[]){
   try{
-   const saved=JSON.parse(window.localStorage.getItem(HISTORY_KEY)||"[]");
+   const saved=JSON.parse((window.rechnerOffline?.storage??window.localStorage).getItem(HISTORY_KEY)||"[]");
    if(Array.isArray(saved))return saved.filter(x=>x&&typeof x.expression==="string"&&x.expression.trim()&&x.expression.length<=160&&Number.isFinite(x.value)&&typeof x.degrees==="boolean"&&Number.isFinite(x.editAns)).slice(0,HISTORY_MAX);
   }catch{ /* The calculator works without storage. */ }
   return fallback;
@@ -146,7 +146,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   if(historyDialog.returnValue!=="delete")return;
   history=[];
   let message="Verlauf gelöscht.";
-  try{window.localStorage.removeItem(HISTORY_KEY);}catch{message="Verlauf nur für diese Sitzung geleert.";}
+  try{(window.rechnerOffline?.storage??window.localStorage).removeItem(HISTORY_KEY);}catch{message="Verlauf nur für diese Sitzung geleert.";}
   empty.textContent=message;renderHistory();
   document.querySelector("#history-title").focus();
  });
@@ -159,7 +159,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   try{
    const expression=input.value.trim(), value=evaluate(calculationFor(expression),{degrees,ans:editAns});
    history.unshift({expression,value,degrees,editAns,...(carry?{carry}:{})});history=history.slice(0,HISTORY_MAX);
-   try{window.localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}catch{ /* Session history is still available. */ }
+   try{(window.rechnerOffline?.storage??window.localStorage).setItem(HISTORY_KEY,JSON.stringify(history));}catch{ /* Session history is still available. */ }
    ans=value;carry=null;editAns=value;
    const formatted=format(value);input.value=formatted;input.setSelectionRange(formatted.length,formatted.length);
    show(formatted);setFinished(true);renderHistory();
@@ -194,12 +194,12 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  const modeLinks=document.querySelectorAll("[data-calculator-mode]");
  const MODE_KEY="rechner4m3.mode.v1";
  function setMode(){
-  const hash=typeof window.location!=="undefined"?window.location.hash:"";
+  const hash=(window.rechnerOffline?.url??window.location)?.hash??"";
   let mode="std";
-  try{mode=window.localStorage.getItem(MODE_KEY)==="sci"?"sci":"std";}catch{}
+  try{mode=(window.rechnerOffline?.storage??window.localStorage).getItem(MODE_KEY)==="sci"?"sci":"std";}catch{}
   if(hash==="#wissenschaft"||hash==="#rechner"){
    mode=hash==="#wissenschaft"?"sci":"std";
-   try{window.localStorage.setItem(MODE_KEY,mode);}catch{}
+   try{(window.rechnerOffline?.storage??window.localStorage).setItem(MODE_KEY,mode);}catch{}
   }
   science.hidden=mode!=="sci";
   modeLinks.forEach(link=>{
@@ -223,15 +223,28 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  });
 }if(typeof document!=="undefined"&&document.querySelector("#share-page")){
  const share=document.querySelector("#share-page"),yt=document.querySelector("#yt-thumbs"),state=document.querySelector("#yt-thumbs-state");
+ const utilityBar=document.querySelector(".utility-bar");
+ if(utilityBar&&typeof ResizeObserver==="function"){
+  const setHeight=()=>document.documentElement.style.setProperty("--utility-height",utilityBar.offsetHeight+"px");
+  setHeight();new ResizeObserver(setHeight).observe(utilityBar);
+ }
+ const offline=window.rechnerOffline;
+ if(offline){
+  yt.disabled=true;yt.title="YouTube ist in der Offline-Datei nicht verfügbar";
+  const download=document.querySelector("#offline-save");
+  download.removeAttribute("href");download.removeAttribute("download");download.setAttribute("aria-disabled","true");
+  download.title="Du nutzt bereits die Offline-Datei";
+  download.querySelector("span").textContent="Offline-Datei";
+ }
  const CONSOLE_THUMB_KEY="p4m3.ytVorschaubilder";
  let thumbs=false;
  function setThumbs(value){
-  thumbs=value;yt.setAttribute("aria-pressed",String(value));state.textContent=value?"An":"Aus";
+  thumbs=value;yt.setAttribute("aria-pressed",String(value));state.textContent=value?"an":"aus";
   window.dispatchEvent(new CustomEvent("rechner4m3:thumbnails",{detail:{enabled:value}}));
  }
- function readThumbs(){try{setThumbs(localStorage.getItem(CONSOLE_THUMB_KEY)==="ja");}catch{setThumbs(thumbs);}}
+ function readThumbs(){if(offline){setThumbs(false);return;}try{setThumbs((window.rechnerOffline?.storage??localStorage).getItem(CONSOLE_THUMB_KEY)==="ja");}catch{setThumbs(thumbs);}}
  readThumbs();
- yt.addEventListener("click",()=>{const next=!thumbs;try{localStorage.setItem(CONSOLE_THUMB_KEY,next?"ja":"nein");}catch{}setThumbs(next);});
+ yt.addEventListener("click",()=>{const next=!thumbs;try{(window.rechnerOffline?.storage??localStorage).setItem(CONSOLE_THUMB_KEY,next?"ja":"nein");}catch{}setThumbs(next);});
  window.addEventListener("storage",e=>{if(e.key===CONSOLE_THUMB_KEY||e.key===null)readThumbs();});
  const make=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e;};
  const dialog=make("dialog"),title=make("h2","Link teilen"),msg=make("p"),controls=make("div"),copy=make("button","Link kopieren"),wa=make("a","WhatsApp"),close=make("button","Schließen"),field=make("input");
@@ -241,7 +254,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  controls.append(copy,wa,close);dialog.append(title,msg,field,controls);document.body.append(dialog);
  let address="";
  function openFallback(error=""){
-  msg.textContent=error||"Wähle, wie du den Link teilen möchtest.";field.hidden=true;
+  msg.textContent=error||(offline?"Du teilst den Link zur Online-Ansicht.":"Wähle, wie du den Link teilen möchtest.");field.hidden=true;
   copy.hidden=wa.hidden=!!error;
   if(!error)wa.href="https://wa.me/?text="+encodeURIComponent(address);
   if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
@@ -252,7 +265,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   catch{msg.textContent="Kopiere den Link aus dem markierten Feld.";field.value=address;field.hidden=false;field.focus();field.select();}
  });
  share.addEventListener("click",async()=>{
-  const base=new URL(location.href);base.search="";if(base.hash!=="#wissenschaft")base.hash="";
+  const base=new URL((window.rechnerOffline?.url??location).href);base.search="";if(base.hash!=="#wissenschaft")base.hash="";
   const detail={url:base.href,title:document.title,error:""};
   window.dispatchEvent(new CustomEvent("rechner4m3:share",{detail}));
   if(detail.error){openFallback(detail.error);return;}

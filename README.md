@@ -48,3 +48,7 @@ Kanalnamen öffnen interne, durchsuchbare Kanalseiten. Die Themenübersicht steh
 
 ## Lernvideoseiten
 Die Karten öffnen eine gemeinsame Lernvideoseite mit YouTube-Player nach Freigabe, direktem YouTube-Link, kurzer Einordnung und passenden Rechnerwerkzeugen. Kapitel springen zu belegten Stellen. `data/lernnotizen.json` enthält die optionalen Erklärungen und Zeitmarken; Videos ohne Notizen bleiben mit demselben Player und Layout verfügbar.
+
+### Offline verwenden
+
+„Offline speichern“ lädt den Rechner, den Graphen, den Umrechner und den Lernkatalog in einer einzigen HTML-Datei herunter. Öffne diese Datei im Browser. YouTube-Videos und Vorschaubilder sind offline nicht verfügbar, Beschreibungen und vorhandene Kapitel aber schon. Die Währungsrechnung nutzt den mitgelieferten datierten EZB-Stand. Die Datei enthält weder deinen Online-Rechenverlauf noch deine Einstellungen. Offline-Verlauf und Einstellungen bleiben während der Sitzung verfügbar. Teilen erzeugt einen Link zur Online-Ansicht.
