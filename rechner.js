@@ -346,7 +346,7 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
   if(!topic)return;
   const list=element("ol");
   topic.steps.forEach(step=>list.append(element("li",step)));
-  body.replaceChildren(element("h3",topic.title),element("p",topic.intro),list);
+  body.replaceChildren(element("h3",topic.title),element("p",topic.intro));
   for(const image of topic.images??[]){
    if(!/^[a-z0-9][a-z0-9-]*\.webp$/.test(image.file))continue;
    const source=offline?image.src:helpPath+"images/"+image.file;
@@ -356,6 +356,8 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
    picture.loading="lazy";picture.decoding="async";picture.src=source;
    figure.append(picture,element("figcaption",image.caption));body.append(figure);
   }
+  body.append(list);
+  helpDialog.scrollTop=0;
  }
  function createHelpDialog(){
   helpDialog=element("dialog");helpDialog.id="context-help";helpDialog.className="share-dialog help-dialog";
