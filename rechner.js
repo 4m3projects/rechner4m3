@@ -329,7 +329,7 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
  const offline=window.rechnerOffline;
  const helpPath="./docs/help/";
  const currentURL=()=>new URL((offline?.url??location).href);
- let helpDialog,heading,picker,body,status,topics,request,opening=0;
+ let helpDialog,helpScroll,heading,picker,body,status,topics,request,opening=0;
  const element=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node;};
  function loadHelp(){
   if(!request)request=(offline?.readData??fetch)(helpPath+"topics.json").then(response=>{
@@ -357,7 +357,7 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
    figure.append(picture,element("figcaption",image.caption));body.append(figure);
   }
   body.append(list);
-  helpDialog.scrollTop=0;
+  helpScroll.scrollTop=0;
  }
  function createHelpDialog(){
   helpDialog=element("dialog");helpDialog.id="context-help";helpDialog.className="share-dialog help-dialog";
@@ -368,9 +368,12 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
   picker=element("select");picker.disabled=true;field.append(element("span","Hilfethema"),picker);
   picker.addEventListener("change",showTopic);
   body=element("section");body.className="help-content";body.setAttribute("aria-live","polite");
-  const actions=element("form"),close=element("button","Schließen");
-  actions.className="share-dialog-actions";actions.method="dialog";actions.append(close);
-  helpDialog.append(heading,status,field,body,actions);
+  const header=element("div"),close=element("button","×");
+  header.className="help-dialog-header";close.className="help-dialog-close";close.type="button";
+  close.setAttribute("aria-label","Schließen");close.addEventListener("click",()=>helpDialog.close());
+  header.append(heading,close);
+  helpScroll=element("div");helpScroll.className="help-dialog-scroll";helpScroll.append(status,field,body);
+  helpDialog.append(header,helpScroll);
   document.body.append(helpDialog);
   helpDialog.addEventListener("close",()=>{
    const address=currentURL();
