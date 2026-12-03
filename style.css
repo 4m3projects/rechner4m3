@@ -161,7 +161,15 @@ body{padding-bottom:var(--utility-height,calc(3.75rem + env(safe-area-inset-bott
 .utility-action:focus-visible{outline-color:var(--dock-active)}
 .utility-action:disabled,.utility-action[aria-disabled=true]{background:var(--dock-control);color:var(--dock-text);opacity:.7;cursor:default}
 .offline-note{padding:0 .45rem;font-size:.81rem;color:var(--muted)}
-@media(max-width:27rem){.utility-action{flex:0 1 calc((100% - .7rem)/3);padding-inline:.25rem}}
+.utility-bar .utility-action:not(.yt-trigger){box-sizing:border-box;flex:0 0 44px;width:44px;padding:.25rem}
+.utility-bar .yt-trigger{white-space:nowrap}
+.utility-bar .yt-trigger>span{overflow-wrap:normal}
+@media(max-width:27rem){
+  .utility-bar{padding-inline:max(4px,env(safe-area-inset-left,0px)) max(4px,env(safe-area-inset-right,0px))}
+  .utility-inner{gap:3px}
+  .utility-bar .yt-trigger{padding-inline:3px;font-size:.75rem}
+  .utility-bar .yt-trigger svg{display:none}
+}
 
 /* Hide the dock without reserving its height; keep an exit in the sticky header. */
 html.page-fullscreen{scroll-padding-bottom:0}
