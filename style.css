@@ -212,3 +212,13 @@ html.page-fullscreen{scroll-padding-bottom:0}
 .help-example img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.55rem}
 .help-example figcaption{margin-top:.4rem;color:var(--muted);font-size:.875rem}
 .help-dialog h2:focus{outline:none}
+
+/* Compact bilingual menu sits immediately beside contextual Help on every view. */
+.rechner-language{position:relative;align-self:start;color:var(--text);font:inherit}
+.rechner-language summary{display:flex;align-items:center;justify-content:center;gap:.22rem;min-width:44px;height:44px;padding:0 .25rem;border:1px solid var(--line);border-radius:.7rem;list-style:none;font-size:.73rem;font-weight:750;cursor:pointer;background:var(--panel)}
+.rechner-language summary::-webkit-details-marker{display:none}
+.rechner-language ul{list-style:none;position:absolute;z-index:3;inset-block-start:100%;inset-inline-end:0;min-width:8.5rem;margin:.25rem 0 0;padding:.3rem;background:var(--bg);border:1px solid var(--line);border-radius:.65rem;box-shadow:0 6px 20px #0005}
+.rechner-language a{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:.3rem .55rem;border-radius:.35rem;color:var(--text);text-decoration:none;white-space:nowrap}
+.rechner-language a:hover,.rechner-language a[aria-current]{background:var(--panel);color:var(--accent)}
+.rechner-language :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html[lang=en] .rechner-header [hidden],html[lang=en] .utility-bar #yt-thumbs[hidden]{display:none}

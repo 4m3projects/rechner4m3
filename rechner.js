@@ -1,39 +1,44 @@
 "use strict";
-const numberFormat=new Intl.NumberFormat("de-DE",{maximumSignificantDigits:14,useGrouping:false});
+const calcLocale=globalThis.RechnerLocale;
+const calcT=(de,en)=>calcLocale?.english?en:de;
+
+calcLocale?.translateStatic();
+calcLocale?.setup();
+const numberFormat=new Intl.NumberFormat(calcLocale?.locale??"de-DE",{maximumSignificantDigits:14,useGrouping:false});
 function compile(input,{variable=false}={}){
- if(typeof input!=="string"||input.length>160)throw Error("Die Rechnung ist zu lang.");
+ if(typeof input!=="string"||input.length>160)throw Error(calcT("Die Rechnung ist zu lang.", "The calculation is too long."));
  const text=input.toLowerCase().replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g," pi ").replace(/√/g," sqrt").replace(/,/g,".").replace(/²/g,"^2").replace(/³/g,"^3");
  const tokens=[];let p=0,m;
  const pattern=/\s+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-z]+|[()+*/%^−-]/y;
- while(p<text.length){pattern.lastIndex=p;m=pattern.exec(text);if(!m)throw Error("Unbekanntes Zeichen an Stelle "+(p+1)+".");p=pattern.lastIndex;if(m[0].trim())tokens.push(m[0]);}
+ while(p<text.length){pattern.lastIndex=p;m=pattern.exec(text);if(!m)throw Error(calcT("Unbekanntes Zeichen an Stelle ", "Unknown character at position ")+(p+1)+".");p=pattern.lastIndex;if(m[0].trim())tokens.push(m[0]);}
  let i=0;const peek=()=>tokens[i];const take=x=>peek()===x?(i++,true):false;
- const check=x=>{if(!Number.isFinite(x))throw Error("Kein reelles, endliches Ergebnis.");return x;};
+ const check=x=>{if(!Number.isFinite(x))throw Error(calcT("Kein reelles, endliches Ergebnis.", "There is no finite real result."));return x;};
  let degrees,ans,x;
- const fns={sqrt:Math.sqrt,ln:Math.log,log:Math.log10,abs:Math.abs,exp:Math.exp,sin:x=>Math.sin(degrees?x*Math.PI/180:x),cos:x=>Math.cos(degrees?x*Math.PI/180:x),tan:x=>{const a=degrees?x*Math.PI/180:x;if(Math.abs(Math.cos(a))<1e-14)throw Error("Tangens ist für diesen Winkel nicht definiert.");return Math.tan(a);}};
+ const fns={sqrt:Math.sqrt,ln:Math.log,log:Math.log10,abs:Math.abs,exp:Math.exp,sin:x=>Math.sin(degrees?x*Math.PI/180:x),cos:x=>Math.cos(degrees?x*Math.PI/180:x),tan:x=>{const a=degrees?x*Math.PI/180:x;if(Math.abs(Math.cos(a))<1e-14)throw Error(calcT("Tangens ist für diesen Winkel nicht definiert.", "Tangent is undefined for this angle."));return Math.tan(a);}};
  const constants={pi:()=>Math.PI,e:()=>Math.E,ans:()=>ans};
  if(variable)constants.x=()=>x;
  const binary=(a,b,op)=>()=>check(op(a(),b()));
  function atom(){
-   if(take("(")){const a=sum();if(!take(")"))throw Error("Eine schließende Klammer fehlt.");return a;}
-   const q=tokens[i++];if(q===undefined)throw Error("Die Rechnung ist noch nicht vollständig.");
+   if(take("(")){const a=sum();if(!take(")"))throw Error(calcT("Eine schließende Klammer fehlt.", "A closing parenthesis is missing."));return a;}
+   const q=tokens[i++];if(q===undefined)throw Error(calcT("Die Rechnung ist noch nicht vollständig.", "The calculation is incomplete."));
    if(/^(?:\d|\.)/.test(q))return ()=>check(Number(q));
    if(Object.hasOwn(constants,q))return ()=>check(constants[q]());
-   if(Object.hasOwn(fns,q)){if(!take("("))throw Error("Nach "+q+" fehlt eine öffnende Klammer.");const a=sum();if(!take(")"))throw Error("Eine schließende Klammer fehlt.");return ()=>check(fns[q](a()));}
-   throw Error("Hier fehlt eine Zahl oder Funktion.");
+   if(Object.hasOwn(fns,q)){if(!take("("))throw Error(calcT("Nach ", "After ")+q+calcT(" fehlt eine öffnende Klammer.", ", an opening parenthesis is required."));const a=sum();if(!take(")"))throw Error(calcT("Eine schließende Klammer fehlt.", "A closing parenthesis is missing."));return ()=>check(fns[q](a()));}
+   throw Error(calcT("Hier fehlt eine Zahl oder Funktion.", "A number or function is missing here."));
  }
  function postfix(){let a=atom();while(take("%")){const prev=a;a=()=>prev()/100;}return a;}
  function power(){const a=postfix();return take("^")?binary(a,signed(),(v,w)=>v**w):a;}
  function signed(){if(take("+"))return signed();if(take("-")){const a=signed();return ()=>-a();}return power();}
- function product(){let a=signed();for(;;){if(take("*"))a=binary(a,signed(),(v,w)=>v*w);else if(take("/"))a=binary(a,signed(),(v,w)=>{if(w===0)throw Error("Division durch null ist nicht definiert.");return v/w;});else if(peek()==="("||Object.hasOwn(constants,peek())||Object.hasOwn(fns,peek()))a=binary(a,signed(),(v,w)=>v*w);else return a;}}
+ function product(){let a=signed();for(;;){if(take("*"))a=binary(a,signed(),(v,w)=>v*w);else if(take("/"))a=binary(a,signed(),(v,w)=>{if(w===0)throw Error(calcT("Division durch null ist nicht definiert.", "Division by zero is undefined."));return v/w;});else if(peek()==="("||Object.hasOwn(constants,peek())||Object.hasOwn(fns,peek()))a=binary(a,signed(),(v,w)=>v*w);else return a;}}
  function sum(){let a=product();for(;;){if(take("+"))a=binary(a,product(),(v,w)=>v+w);else if(take("-"))a=binary(a,product(),(v,w)=>v-w);else return a;}}
- if(tokens.length===0)throw Error("Gib zuerst eine Rechnung ein.");
- const value=sum();if(i!==tokens.length)throw Error("Die Rechnung ist nicht vollständig oder enthält ein überzähliges Zeichen.");
+ if(tokens.length===0)throw Error(calcT("Gib zuerst eine Rechnung ein.", "Enter a calculation first."));
+ const value=sum();if(i!==tokens.length)throw Error(calcT("Die Rechnung ist nicht vollständig oder enthält ein überzähliges Zeichen.", "The calculation is incomplete or contains an extra character."));
  return (options={})=>{({degrees=true,ans=0,x=0}=options);return value();};
 }
 function evaluate(input,options){return compile(input)(options);}
 function format(value){
  if(Object.is(value,-0)||value===0)return "0";
- if(Math.abs(value)>=1e14||Math.abs(value)<1e-10)return Number(value.toPrecision(14)).toExponential().replace(".",",");
+ if(Math.abs(value)>=1e14||Math.abs(value)<1e-10)return Number(value.toPrecision(14)).toExponential().replace(".",calcLocale?.english?".":",");
  return numberFormat.format(value);
 }
 // Keep the regular click for taps and keyboard activation; repeat only while a pointer is held.
@@ -82,7 +87,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  const operator=/^[+−×÷*/^%-]/;
  function setFinished(value){
   finished=value;form.dataset.confirmed=String(value);
-  if(confirmedStatus)confirmedStatus.textContent=value?"Ergebnis übernommen.":"";
+  if(confirmedStatus)confirmedStatus.textContent=value?calcT("Ergebnis übernommen.", "Result accepted."):"";
  }
  function calculationFor(expression){
   if(carry&&expression.startsWith(carry)){
@@ -103,20 +108,20 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  }
  let history=readHistory();
  const keys=[
- ["C","clear","Alles löschen","op"],["⌫","delete","Letztes Zeichen löschen","op"],["%","%","Prozent: geteilt durch 100","op"],["÷","÷","Geteilt","op"],
- ["7","7"],["8","8"],["9","9"],["×","×","Mal","op"],
+ ["C","clear",calcT("Alles löschen", "Clear all"),"op"],["⌫","delete",calcT("Letztes Zeichen löschen", "Delete last character"),"op"],["%","%",calcT("Prozent: geteilt durch 100", "Percent: divided by 100"),"op"],["÷","÷",calcT("Geteilt", "Divide"),"op"],
+ ["7","7"],["8","8"],["9","9"],["×","×",calcT("Mal", "Multiply"),"op"],
  ["4","4"],["5","5"],["6","6"],["−","−","Minus","op"],
  ["1","1"],["2","2"],["3","3"],["+","+","Plus","op"],
- ["0","0"],[",",",","Komma"],["=","result","Ergebnis","equals wide"]
+ ["0","0"],[calcLocale?.english?".":",",calcLocale?.english?".":",",calcT("Komma", "Decimal point")],["=","result",calcT("Ergebnis", "Result"),"equals wide"]
  ];
- const sci=[["DEG","angle","Winkeleinheit: Grad","op"],["(","("],[")",")"],["xʸ","^","Potenz"],["√","sqrt(","Quadratwurzel"],["π","π","Pi"],["sin","sin(","Sinus"],["cos","cos(","Kosinus"],["tan","tan(","Tangens"],["log","log(","Zehnerlogarithmus"],["ln","ln(","Natürlicher Logarithmus"],["e","e","Eulersche Zahl"],["x²","^2","Quadrat"],["|x|","abs(","Betrag"],["Ans","ans","Letztes Ergebnis"]];
+ const sci=[["DEG","angle",calcT("Winkeleinheit: Grad", "Angle unit: degrees"),"op"],["(","("],[")",")"],["xʸ","^",calcT("Potenz", "Power")],["√","sqrt(",calcT("Quadratwurzel", "Square root")],["π","π","Pi"],["sin","sin(",calcT("Sinus", "Sine")],["cos","cos(",calcT("Kosinus", "Cosine")],["tan","tan(",calcT("Tangens", "Tangent")],["log","log(",calcT("Zehnerlogarithmus", "Base-10 logarithm")],["ln","ln(",calcT("Natürlicher Logarithmus", "Natural logarithm")],["e","e",calcT("Eulersche Zahl", "Euler’s number")],["x²","^2",calcT("Quadrat", "Square")],["|x|","abs(",calcT("Betrag", "Absolute value")],["Ans","ans",calcT("Letztes Ergebnis", "Previous result")]];
  function show(v,error=false){
   if(out.textContent!==v)out.textContent=v;
   out.classList.toggle("error",error);
  }
  function updateAngle(){
   const b=science.querySelector('[data-key="angle"]');
-  if(b){b.textContent=degrees?"DEG":"RAD";b.setAttribute("aria-label",degrees?"Winkeleinheit: Grad":"Winkeleinheit: Bogenmaß");}
+  if(b){b.textContent=degrees?"DEG":"RAD";b.setAttribute("aria-label",degrees?calcT("Winkeleinheit: Grad", "Angle unit: degrees"):calcT("Winkeleinheit: Bogenmaß", "Angle unit: radians"));}
  }
  function preview(){
   if(!input.value.trim()){carry=null;show("0");return;}
@@ -133,7 +138,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
    button.addEventListener("click",()=>{
     input.value=entry.expression;degrees=entry.degrees;editAns=entry.editAns;
     const prefix=editAns<0?"("+format(editAns)+")":format(editAns);
-    carry=entry.carry===prefix?prefix:null;setFinished(false);
+    carry=entry.carry?.replace(",",".")===prefix.replace(",",".")?entry.carry:null;setFinished(false);
     updateAngle();preview();input.focus();input.setSelectionRange(input.value.length,input.value.length);
    });
   }
@@ -145,14 +150,14 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  historyDialog?.addEventListener("close",()=>{
   if(historyDialog.returnValue!=="delete")return;
   history=[];
-  let message="Verlauf gelöscht.";
-  try{(window.rechnerOffline?.storage??window.localStorage).removeItem(HISTORY_KEY);}catch{message="Verlauf nur für diese Sitzung geleert.";}
+  let message=calcT("Verlauf gelöscht.", "History cleared.");
+  try{(window.rechnerOffline?.storage??window.localStorage).removeItem(HISTORY_KEY);}catch{message=calcT("Verlauf nur für diese Sitzung geleert.", "History cleared for this session only.");}
   empty.textContent=message;renderHistory();
   document.querySelector("#history-title").focus();
  });
  window.addEventListener?.("storage",e=>{
   if(e.key!==HISTORY_KEY&&e.key!==null)return;
-  history=readHistory(history);empty.textContent="Noch keine Rechnungen gespeichert.";renderHistory();
+  history=readHistory(history);empty.textContent=calcT("Noch keine Rechnungen gespeichert.", "No calculations saved yet.");renderHistory();
  });
  function compute(){
   if(finished)return;
@@ -236,7 +241,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
    if(next===mode)return;
    const previous=mode;
    mode=next;
-   exitFullscreen.title=mode==="focus"?"Werkzeugleiste einblenden. Die Browserleisten bleiben sichtbar.":"Vollbild beenden";
+   exitFullscreen.title=mode==="focus"?calcT("Werkzeugleiste einblenden. Die Browserleisten bleiben sichtbar.", "Show the toolbar. Browser controls remain visible."):calcT("Vollbild beenden", "Exit full screen");
    root.classList.toggle("page-fullscreen",mode!=="off");
    utilityBar.hidden=mode!=="off";
    exitFullscreen.hidden=mode==="off";
@@ -285,7 +290,7 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  const CONSOLE_THUMB_KEY="p4m3.ytVorschaubilder";
  let thumbs=false;
  function setThumbs(value){
-  thumbs=value;yt.setAttribute("aria-pressed",String(value));state.textContent=value?"an":"aus";
+  thumbs=value;yt.setAttribute("aria-pressed",String(value));state.textContent=value?calcT("an", "on"):calcT("aus", "off");
   window.dispatchEvent(new CustomEvent("rechner4m3:thumbnails",{detail:{enabled:value}}));
  }
  function readThumbs(){if(offline){setThumbs(false);return;}try{setThumbs((window.rechnerOffline?.storage??localStorage).getItem(CONSOLE_THUMB_KEY)==="ja");}catch{setThumbs(thumbs);}}
@@ -293,28 +298,29 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
  yt.addEventListener("click",()=>{const next=!thumbs;try{(window.rechnerOffline?.storage??localStorage).setItem(CONSOLE_THUMB_KEY,next?"ja":"nein");}catch{}setThumbs(next);});
  window.addEventListener("storage",e=>{if(e.key===CONSOLE_THUMB_KEY||e.key===null)readThumbs();});
  const make=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e;};
- const dialog=make("dialog"),title=make("h2","Link teilen"),msg=make("p"),controls=make("div"),copy=make("button","Link kopieren"),wa=make("a","WhatsApp"),close=make("button","Schließen"),field=make("input");
+ const dialog=make("dialog"),title=make("h2",calcT("Link teilen", "Share link")),msg=make("p"),controls=make("div"),copy=make("button",calcT("Link kopieren", "Copy link")),wa=make("a","WhatsApp"),close=make("button",calcT("Schließen", "Close")),field=make("input");
  dialog.className="share-dialog";title.id="share-dialog-title";dialog.setAttribute("aria-labelledby",title.id);
  msg.setAttribute("role","status");controls.className="share-dialog-actions";copy.type=close.type="button";
- wa.target="_blank";wa.rel="noopener noreferrer";field.type="url";field.readOnly=true;field.hidden=true;field.setAttribute("aria-label","Link zum manuellen Kopieren");
+ wa.target="_blank";wa.rel="noopener noreferrer";field.type="url";field.readOnly=true;field.hidden=true;field.setAttribute("aria-label",calcT("Link zum manuellen Kopieren", "Link to copy manually"));
  controls.append(copy,wa,close);dialog.append(title,msg,field,controls);document.body.append(dialog);
  let address="";
  function openFallback(error=""){
-  msg.textContent=error||(offline?"Du teilst den Link zur Online-Ansicht.":"Wähle, wie du den Link teilen möchtest.");field.hidden=true;
+  msg.textContent=error||(offline?calcT("Du teilst den Link zur Online-Ansicht.", "You are sharing a link to the online version."):calcT("Wähle, wie du den Link teilen möchtest.", "Choose how to share the link."));field.hidden=true;
   copy.hidden=wa.hidden=!!error;
   if(!error)wa.href="https://wa.me/?text="+encodeURIComponent(address);
   if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
  }
  close.addEventListener("click",()=>{if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");share.focus();});
  copy.addEventListener("click",async()=>{
-  try{await navigator.clipboard.writeText(address);msg.textContent="Link kopiert.";}
-  catch{msg.textContent="Kopiere den Link aus dem markierten Feld.";field.value=address;field.hidden=false;field.focus();field.select();}
+  try{await navigator.clipboard.writeText(address);msg.textContent=calcT("Link kopiert.", "Link copied.");}
+  catch{msg.textContent=calcT("Kopiere den Link aus dem markierten Feld.", "Copy the link from the selected field.");field.value=address;field.hidden=false;field.focus();field.select();}
  });
  share.addEventListener("click",async()=>{
   const base=new URL((window.rechnerOffline?.url??location).href);base.search="";if(base.hash!=="#wissenschaft")base.hash="";
   const detail={url:base.href,title:document.title,error:""};
   window.dispatchEvent(new CustomEvent("rechner4m3:share",{detail}));
   if(detail.error){openFallback(detail.error);return;}
+  detail.url=calcLocale?.withLanguage(detail.url)??detail.url;
   address=detail.url;
   if(typeof navigator.share==="function"){
    try{await navigator.share({title:detail.title,url:detail.url});return;}
@@ -332,7 +338,7 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
  let helpDialog,helpScroll,heading,picker,body,status,topics,request,opening=0;
  const element=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node;};
  function loadHelp(){
-  if(!request)request=(offline?.readData??fetch)(helpPath+"topics.json").then(response=>{
+  if(!request)request=(offline?.readData??fetch)(helpPath+(calcLocale?.english?"topics.en.json":"topics.json")).then(response=>{
    if(!response.ok)throw Error("Hilfetexte fehlen");
    return response.json();
   }).then(entries=>{
@@ -361,16 +367,16 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
  }
  function createHelpDialog(){
   helpDialog=element("dialog");helpDialog.id="context-help";helpDialog.className="share-dialog help-dialog";
-  heading=element("h2","Hilfe zu Rechner4M3");heading.id="help-title";heading.tabIndex=-1;
+  heading=element("h2",calcT("Hilfe zu Rechner4M3", "Rechner4M3 help"));heading.id="help-title";heading.tabIndex=-1;
   helpDialog.setAttribute("aria-labelledby",heading.id);
   status=element("p");status.setAttribute("role","status");
   const field=element("label");field.className="help-picker";
-  picker=element("select");picker.disabled=true;field.append(element("span","Hilfethema"),picker);
+  picker=element("select");picker.disabled=true;field.append(element("span",calcT("Hilfethema", "Help topic")),picker);
   picker.addEventListener("change",showTopic);
   body=element("section");body.className="help-content";body.setAttribute("aria-live","polite");
   const header=element("div"),close=element("button","×");
   header.className="help-dialog-header";close.className="help-dialog-close";close.type="button";
-  close.setAttribute("aria-label","Schließen");close.addEventListener("click",()=>helpDialog.close());
+  close.setAttribute("aria-label",calcT("Schließen", "Close"));close.addEventListener("click",()=>helpDialog.close());
   header.append(heading,close);
   helpScroll=element("div");helpScroll.className="help-dialog-scroll";helpScroll.append(status,field,body);
   helpDialog.append(header,helpScroll);
@@ -391,7 +397,7 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
   const attempt=++opening;
   helpDialog.showModal();heading.focus({preventScroll:true});
   if(topics){picker.value=initialTopic;showTopic();return;}
-  status.textContent="Hilfe wird geladen …";
+  status.textContent=calcT("Hilfe wird geladen …", "Loading help…");
   try{
    const entries=await loadHelp();
    if(!helpDialog.open||opening!==attempt)return;
@@ -401,7 +407,7 @@ if(typeof document!=="undefined"&&document.querySelector("#help-open")){
    }));
    status.textContent="";picker.disabled=false;picker.value=initialTopic;showTopic();
   }catch{
-   if(helpDialog.open&&opening===attempt)status.textContent="Die Hilfe konnte nicht geladen werden. Schließe sie und versuch es noch einmal.";
+   if(helpDialog.open&&opening===attempt)status.textContent=calcT("Die Hilfe konnte nicht geladen werden. Schließe sie und versuch es noch einmal.", "Help could not be loaded. Close the dialog and try again.");
   }
  }
  helpButton.addEventListener("click",openHelp);

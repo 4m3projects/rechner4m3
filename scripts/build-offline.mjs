@@ -23,16 +23,18 @@ for (const page of pages) {
 }
 const data = Object.fromEntries(await Promise.all(dataFiles.map(async path=>[path,JSON.parse(await read("data/"+path))])));
 // Keep help as unparsed text until requested by a tool view.
-const helpPath = "docs/help/topics.json";
-const helpTopics = JSON.parse(await read(helpPath));
-for (const topic of Object.values(helpTopics)) {
+const lazyData = {};
+for (const helpPath of ["docs/help/topics.json", "docs/help/topics.en.json"]) {
+ const helpTopics = JSON.parse(await read(helpPath));
+ for (const topic of Object.values(helpTopics)) {
   for (const image of topic.images ?? []) {
     if (!/^[a-z0-9][a-z0-9-]*\.webp$/.test(image.file)) throw Error(`Ungültiger Name für Hilfebild: ${image.file}`);
     const bytes=await readFile(join(source,"docs/help/images",image.file));
     image.src="data:image/webp;base64,"+bytes.toString("base64");
   }
+ }
+ lazyData[helpPath]=JSON.stringify(helpTopics);
 }
-const lazyData = {[helpPath]:JSON.stringify(helpTopics)};
 const bundle = literal({online,entries,data,lazyData});
 await writeFile(destination,`<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

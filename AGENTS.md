@@ -37,3 +37,7 @@
 
 - Bei neuen 4M3-Repositories und größeren Änderungen den [4M3-Projektstandard](https://github.com/4m3projects/4m3projects.github.io/blob/main/docs/4m3-projektstandard.md) anwenden: Zweck und Sichtbarkeit klären, README und KI-Anweisungen pflegen, Tests dokumentieren und den vereinbarten Veröffentlichungsweg prüfen.
 - Hilfe bei neuen Bedienfunktionen gleich mitliefern und bei Änderungen im selben Pull Request aktualisieren. Nutze aktuelle, lokal gespeicherte Screenshots mit Beispieldaten, wenn sie einen Handgriff klarer machen. Gib Alternativtext und Bildunterschrift an; der Text muss auch ohne Bilder verständlich sein.
+
+## Sprachansichten
+- Deutsch bleibt Standard; `lang=en` wählt Englisch für Rechner, Graph und Umrechner. Sprache bei Navigation und Teilen zusätzlich zu bestehendem Zustand erhalten. Deutsche Lernkanäle und Lernvideos nur in der deutschen Ansicht anzeigen.
+- Sichtbare Bedienelemente, Fehlermeldungen, englische Hilfetexte und Offline-Verhalten bei Änderungen gemeinsam pflegen. Übersetzungen in `locale.js` dienen dem statischen Grundgerüst; dynamische Ausgaben werden dort übersetzt, wo sie erzeugt werden. Der Offline-Build bündelt beide Hilfekataloge, lädt sie aber erst beim Öffnen.

@@ -1,0 +1,39 @@
+{
+  "rechner": {
+    "title": "Calculator",
+    "intro": "Use the on-screen buttons or your keyboard. Try 2 + 3 × 4.",
+    "steps": [
+      "The result updates as you type. Press “=” or Enter to save the calculation to history and continue with the result.",
+      "Select “Scientific” for functions such as square roots, sine and powers. Select “Standard” to go back.",
+      "Choose an entry in “History” to use it again. “Clear history” asks for confirmation before removing the entries."
+    ]
+  },
+  "graph": {
+    "title": "Graph",
+    "intro": "Plot one or more functions. Try x² in the first field under “Functions”.",
+    "steps": [
+      "Select “+ Add function” for another curve. Use the on-screen keyboard to enter x, powers or functions such as sin.",
+      "Select “+” or “−” to zoom. On touchscreens, pinch with two fingers; with a mouse, hold Ctrl or ⌘ while scrolling.",
+      "“Intersections and roots” lists approximate values in the current view. Select a point to highlight it on the graph.",
+      "Select “Share” to send a link to the current functions."
+    ],
+    "images": [
+      {
+        "file": "parabel.webp",
+        "alt": "The original German screenshot shows x^2 in f(x) and a parabola opening upwards through the origin.",
+        "caption": "Example from the German interface: enter x^2 in f(x) to see the parabola.",
+        "width": 1136,
+        "height": 690
+      }
+    ]
+  },
+  "umrechnen": {
+    "title": "Converter",
+    "intro": "Convert units and currencies or solve a formula.",
+    "steps": [
+      "Under “Units”, select a quantity, such as length. Enter a value and choose “From” and “To” units to see the result.",
+      "“Currencies” displays the date of the ECB exchange rates. The offline file uses the rates included at download time.",
+      "Use “Maths”, “Physics” or “Finance” to choose a formula. Open “Computing” for number bases and propositional logic."
+    ]
+  }
+}
