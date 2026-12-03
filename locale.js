@@ -77,6 +77,7 @@
     "Schaltbild für ideale Widerstände. Keine Spannungsquelle angeschlossen.": "Circuit diagram for ideal resistors. No voltage source is connected.",
     "Schaltung ausprobieren": "Try a circuit",
     "Schaltungstyp": "Circuit type",
+    "Schließen": "Close",
     "Schnittpunkte und Nullstellen": "Intersections and roots",
     "Seitenaktionen": "Page controls",
     "Strg oder ⌘ + Mausrad zoomt am Zeiger. Ohne Taste scrollt die Seite.": "Hold Ctrl or ⌘ and scroll to zoom at the pointer. Without a modifier, scroll moves the page.",
