@@ -177,7 +177,7 @@ const converterScientific=new Intl.NumberFormat("de-DE",{notation:"scientific",m
 function displayNum(x){const a=Math.abs(x);return (a&&(a<1e-8||a>=1e12)?converterScientific:converterNumber).format(Object.is(x,-0)?0:x);}
 if(typeof module!=="undefined")module.exports={unitGroups,formulas,unitConvert,readAmount,solve,exchange,solvePQ,readInteger,logicTable,totalResistance,formulaVideoIds,formulaRoute};
 if(typeof document!=="undefined"&&document.querySelector("#converter")){
- const $=s=>document.querySelector(s),params=new URLSearchParams(location.search);
+ const $=s=>document.querySelector(s),params=new URLSearchParams((window.rechnerOffline?.url??location).search);
  const views=converterViews;
  const here=formulaRoute(params.get("bereich"),params.get("formel"),params.get("gruppe"));
  const subject=Object.hasOwn(formulaSections,here);
@@ -209,11 +209,11 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
  }
  if(here==="waehrungen"){
   const note=$("#currency-note"),from=$("#currency-from"),to=$("#currency-to"),value=$("#currency-value"),res=$("#currency-result"),swap=$("#currency-swap");
-  fetch("./data/kurse.json").then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
+  (window.rechnerOffline?.readData??fetch)("./data/kurse.json").then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
    if(!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||data.rates?.EUR!==1||!Object.values(data.rates).every(v=>Number.isFinite(v)&&v>0))throw Error();
    const date=new Date(data.date+"T00:00:00Z");
    const age=(Date.now()-date)/86400000;
-   note.textContent="EZB-Kursstand: "+new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"UTC"}).format(date)+(age>7?" · Dieser Stand ist älter als sieben Tage.":"");
+   note.textContent=(window.rechnerOffline?"Offline · EZB-Kursstand: ":"EZB-Kursstand: ")+new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"UTC"}).format(date)+(age>7?" · Dieser Stand ist älter als sieben Tage.":"");
    const local=typeof Intl.DisplayNames==="function"?new Intl.DisplayNames(["de"],{type:"currency"}):null;
    const o=Object.keys(data.rates).sort((a,b)=>a==="EUR"?-1:b==="EUR"?1:a.localeCompare(b)).map(id=>[id,id+(local?" · "+local.of(id):"")]);
    options(from,o,"EUR");options(to,o,"USD");from.disabled=to.disabled=swap.disabled=false;
@@ -296,7 +296,7 @@ if(typeof document!=="undefined"&&document.querySelector("#converter")){
   }
   const fieldLabel=(fo,id)=>fo.fields[id].label+(fo.fields[id].unit?" ("+fo.fields[id].unit+")":"");
   let thumbs=$("#yt-thumbs").getAttribute("aria-pressed")==="true",catalogPromise;
-  const getData=path=>fetch("./data/"+path+".json").then(r=>{if(!r.ok)throw Error();return r.json();});
+  const getData=path=>(window.rechnerOffline?.readData??fetch)("./data/"+path+".json").then(r=>{if(!r.ok)throw Error();return r.json();});
   function syncThumbnails(){
    videoList.querySelectorAll("article").forEach(card=>{
     if(!thumbs){card.querySelector(".formula-thumb")?.remove();return;}

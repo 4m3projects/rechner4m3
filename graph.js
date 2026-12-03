@@ -133,9 +133,9 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  const sharedNote=$("#shared-graph-note");
  const touchMode=window.matchMedia("(pointer: coarse)");
  function readGraph(){
-  shared=sharedGraph(location.hash);
+  shared=sharedGraph((window.rechnerOffline?.url??location).hash);
   let state=shared;
-  if(!state)try{state=graphState(JSON.parse(localStorage.getItem(key)));}catch{}
+  if(!state)try{state=graphState(JSON.parse((window.rechnerOffline?.storage??localStorage).getItem(key)));}catch{}
   ({rows,degrees}=state??{rows:["x^2","2x + 3"],degrees:false});
   sharedNote.hidden=!shared;
  }
@@ -145,7 +145,7 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
  const graphFormat=new Intl.NumberFormat("de-DE",{maximumSignificantDigits:6,useGrouping:false});
  const num=x=>Math.abs(x)<1e-7?"0":graphFormat.format(x);
  const save=()=>{
-  if(!shared)try{localStorage.setItem(key,JSON.stringify({rows,degrees}));}catch{}
+  if(!shared)try{(window.rechnerOffline?.storage??localStorage).setItem(key,JSON.stringify({rows,degrees}));}catch{}
  };
  const pad=el("div","graph-keypad"),padHead=el("div","graph-pad-head"),padTitle=el("span"),native=el("button"),closePad=el("button");
  pad.id="graph-keypad";pad.setAttribute("role","group");pad.setAttribute("aria-label","Mathematische Tastatur");
@@ -213,11 +213,11 @@ if(typeof document!=="undefined"&&document.querySelector("#graph-canvas")){
   if(!fns.length||rows.filter(v=>v.trim()).length!==fns.length){
    e.detail.error="Gib mindestens eine gültige Funktion ein und korrigiere fehlerhafte Felder.";return;
   }
-  e.detail.url=graphLink(location.href,rows,degrees);
+  e.detail.url=graphLink((window.rechnerOffline?.url??location).href,rows,degrees);
   e.detail.title="Funktionen · Rechner4M3";
  });
  $("#own-functions").addEventListener("click",e=>{
-  e.preventDefault();const url=new URL(location.href);url.hash="";history.replaceState(null,"",url);readGraph();renderRows();$("#share-page").focus();
+  e.preventDefault();const url=new URL((window.rechnerOffline?.url??location).href);url.hash="";if(window.rechnerOffline)window.rechnerOffline.replaceRoute(url);else history.replaceState(null,"",url);readGraph();renderRows();$("#share-page").focus();
  });
  window.addEventListener("hashchange",()=>{readGraph();renderRows();});
  function compileRows(edited){

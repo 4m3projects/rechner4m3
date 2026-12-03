@@ -95,16 +95,16 @@ if(typeof module!=="undefined")module.exports={topicMatches,normalizeTopic,VIDEO
 if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  const $=s=>document.querySelector(s),el=(tag,text,cls)=>Object.assign(document.createElement(tag),text?{textContent:text}:{},cls?{className:cls}:{});
  const search=$("#topic-search"),counter=$("#topic-count"),cards=$("#topic-videos"),more=$("#topic-more");
- const grade=normalizeGrade(new URLSearchParams(location.search).get("klasse"));
- const channelKey="rechner4m3.themen.kanaele.v1",params=new URLSearchParams(location.search);
+ const grade=normalizeGrade(new URLSearchParams((window.rechnerOffline?.url??location).search).get("klasse"));
+ const channelKey="rechner4m3.themen.kanaele.v1",params=new URLSearchParams((window.rechnerOffline?.url??location).search);
  const directory=$("#topic-directory"),topicLinks=$("#topic-links"),results=$("#topic-results"),channelOptions=$("#topic-channel-options");
  const emptyActions=$("#topic-empty-actions");
  let allow=false,channels=[],rows=[],visible=VIDEO_PAGE,selected=null,route={area:"",sub:"",missing:false},activeChannel=null,dates={};
  const scopeIds=()=>activeChannel?new Set([activeChannel.id]):selected;
  const channelSlug=()=>activeChannel?.handle.toLowerCase()??"";
  const activePath=(area="",sub="",g=grade)=>topicPath(area,sub,g,channelSlug());
- try{allow=localStorage.getItem("p4m3.ytVorschaubilder")==="ja";}catch{}
- function loadSelection(){try{return channelPreference(localStorage.getItem(channelKey),channels);}catch{return selected;}}
+ try{allow=(window.rechnerOffline?.storage??localStorage).getItem("p4m3.ytVorschaubilder")==="ja";}catch{}
+ function loadSelection(){try{return channelPreference((window.rechnerOffline?.storage??localStorage).getItem(channelKey),channels);}catch{return selected;}}
  function link(text,url,external=true){
   const a=el("a",text);a.href=url;
   if(external){a.target="_blank";a.rel="noopener noreferrer";}
@@ -122,7 +122,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  }
  function setChannels(ids){
   selected=ids?.size===channels.length?null:ids;
-  try{if(selected===null)localStorage.removeItem(channelKey);else localStorage.setItem(channelKey,JSON.stringify([...selected]));}catch{}
+  try{if(selected===null)(window.rechnerOffline?.storage??localStorage).removeItem(channelKey);else (window.rechnerOffline?.storage??localStorage).setItem(channelKey,JSON.stringify([...selected]));}catch{}
   updateChannelControls();renderDirectory();show(true);
  }
  function setupChannelControls(){
@@ -167,7 +167,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  }
  function updateGradeLinks(){
   $("#topic-grade-links").querySelectorAll("a").forEach(a=>{
-   const url=new URL(activePath(route.area,route.sub,a.dataset.grade),location.href);
+   const url=new URL(activePath(route.area,route.sub,a.dataset.grade),(window.rechnerOffline?.url??location).href);
    if(search.value.trim())url.searchParams.set("q",search.value.trim().slice(0,200));
    a.href=url.href;
   });
@@ -202,7 +202,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  }
  window.addEventListener("rechner4m3:share",e=>{
   if(!channels.length){e.detail.error="Die Themenliste wird noch geladen.";return;}
-  e.detail.url=new URL(activePath(route.area,route.sub),location.href).href;
+  e.detail.url=new URL(activePath(route.area,route.sub),(window.rechnerOffline?.url??location).href).href;
  });
  function renderDirectory(){
   if(route.sub)return;
@@ -216,7 +216,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
   const fragment=document.createDocumentFragment();
   for(const name of names){
    const path=route.area?activePath(route.area,name):activePath(name);
-   const target=query?new URL(path,location.href):path;
+   const target=query?new URL(path,(window.rechnerOffline?.url??location).href):path;
    if(query)target.searchParams.set("q",query.slice(0,200));
    const count=filtered.filter(v=>v[col]===name).length;
    const a=link("",target,false);a.className="topic-directory-card";
@@ -253,7 +253,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
    }
    if(grade)emptyActions.append(link("Alle Klassen anzeigen",activePath(route.area,route.sub,""),false));
    if(route.area&&searching){
-    const url=new URL(activePath(),location.href);url.searchParams.set("q",search.value);
+    const url=new URL(activePath(),(window.rechnerOffline?.url??location).href);url.searchParams.set("q",search.value);
     emptyActions.append(link("In allen Themen suchen",url.href,false));
    }
   }
@@ -289,7 +289,7 @@ if(typeof document!=="undefined"&&document.querySelector("#topics-root")){
  $("#topic-all-channels").addEventListener("click",()=>{if(selected!==null&&selected.size!==channels.length)setChannels(null);});
  $("#topic-no-channels").addEventListener("click",()=>{if(channels.length&&(selected?.size??channels.length)>0)setChannels(new Set());});
  more.addEventListener("click",()=>{visible+=VIDEO_PAGE;show();});
- const read=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json();};
+ const read=async u=>{const r=await (window.rechnerOffline?.readData??fetch)(u);if(!r.ok)throw Error(r.status);return r.json();};
  Promise.all([read("./data/kanaele.json"),read("./data/themen.json"),read("./data/upload-dates.json").catch(()=>({}))]).then(([list,catalog,verified])=>{
   channels=list;rows=catalog.videos.filter(r=>channels[r[0]]&&VIDEO_ID.test(r[1]));
   selected=loadSelection();
