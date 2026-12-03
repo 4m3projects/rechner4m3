@@ -167,8 +167,8 @@ body{padding-bottom:var(--utility-height,calc(3.75rem + env(safe-area-inset-bott
 @media(max-width:27rem){
   .utility-bar{padding-inline:max(4px,env(safe-area-inset-left,0px)) max(4px,env(safe-area-inset-right,0px))}
   .utility-inner{gap:2px}
-  .utility-bar .yt-trigger{box-sizing:border-box;flex:0 0 78px;width:78px;padding-inline:0;font-size:.70rem}
-  .utility-bar .yt-trigger svg{display:none}
+  .utility-bar .yt-trigger{box-sizing:border-box;flex:0 0 82px;width:82px;padding-inline:0;gap:2px;font-size:.70rem}
+  .utility-bar .yt-trigger svg{width:11px;height:11px}
 }
 
 /* Hide the dock without reserving its height; keep an exit in the sticky header. */

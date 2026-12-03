@@ -274,12 +274,13 @@ if(typeof document!=="undefined"&&document.querySelector("#calc")){
   },true);
  }
  const offline=window.rechnerOffline;
+ const download=document.querySelector("#offline-save"),offlineDialog=document.querySelector("#offline-dialog");
  if(offline){
   yt.disabled=true;yt.title="YouTube ist in der Offline-Datei nicht verfügbar";
-  const download=document.querySelector("#offline-save");
-  download.removeAttribute("href");download.removeAttribute("download");download.setAttribute("aria-disabled","true");
-  download.title="Du nutzt bereits die Offline-Datei";
-  download.querySelector("span").textContent="Offline-Datei";
+  if(download)download.hidden=true;
+ }else if(download&&offlineDialog){
+  download.addEventListener("click",()=>offlineDialog.showModal());
+  offlineDialog.querySelector("#offline-confirm").addEventListener("click",()=>offlineDialog.close());
  }
  const CONSOLE_THUMB_KEY="p4m3.ytVorschaubilder";
  let thumbs=false;
