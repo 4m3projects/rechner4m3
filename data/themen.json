@@ -1,4 +1,4 @@
-{"stand":"2026-12-04","videos":[
+{"stand":"2026-12-05","videos":[
 [4,"kcxrcAcxEas","70 % haben weniger Taschengeld als der Durchschnitt I musstewissen Mathe","Stochastik","Daten und Statistik","archiv","Ein Taschengeldbeispiel zur Frage, wie viele Werte unter dem Durchschnitt liegen können."],
 [5,"1qKfCJVbGs4","Achsensymmetrie – einfach erklärt | Mathematik | Silicon Valley Kids","Geometrie","Symmetrie","kanal","Ein Einstieg in die Achsensymmetrie."],
 [4,"6EvtpWbPgFw","Binomische Formeln einfache Erklärung I schnell verstehen","Algebra","Gleichungen und Umformen","archiv","Eine Einführung in die binomischen Formeln."],
@@ -93,7 +93,7 @@
 [1,"4-bvq6GHStc","Additionsverfahren - schwierige Übungen","Algebra","Terme und Gleichungen","übersicht"],
 [1,"fV86jTuLGng","Additionsverfahren - Übungen mittlerer Schwierigkeit","Algebra","Terme und Gleichungen","übersicht"],
 [1,"5baAgXbHzN8","Agio und Disagio","Grundlagen","Prozent, Dreisatz und Zinsen","übersicht"],
-[1,"p9mLowJ7YJ4","Arithmetisches Mittel berechnen","Grundlagen","Grundrechenarten","übersicht"],
+[1,"p9mLowJ7YJ4","Arithmetisches Mittel berechnen","Stochastik","Daten und Statistik","übersicht"],
 [1,"hyKgJKGCjHc","Aufschlag, Preiserhöhung berechnen","Grundlagen","Grundrechenarten","übersicht"],
 [1,"uUug5TUikVk","Balkendiagramm erstellen","Stochastik","Daten und Statistik","übersicht"],
 [1,"mBknBnww5fA","Baumdiagramm","Stochastik","Daten und Statistik","übersicht"],
@@ -592,5 +592,7 @@
 [6,"6DF5Dov_6Ec","Schriftlich subtrahieren Klasse 3 einfach erklärt | Ergänzen mit Übertrag (+ Arbeitsblätter)","Grundlagen","Grundrechenarten","video","Schriftlich subtrahieren, indem man mit Übertrag ergänzt."],
 [6,"jeSX6faXlsY","Punkt vor Strich Klasse 4 einfach erklärt | Rechenregeln mit Klammern (+ Arbeitsblätter)","Grundlagen","Rechenregeln und Fachbegriffe","video","Die Reihenfolge der Rechenoperationen bei Punkt vor Strich und Klammern."],
 [6,"APEmd1ySx5g","Minus mit Zehnerübergang 2. Klasse: 32 - 5","Grundlagen","Grundrechenarten","kanal","Eine Minusaufgabe mit Zehnerübergang für die zweite Klasse: 32 − 5."],
-[3,"GndBK2-Owno","KI wirkt magisch, rechnet aber nur größer","Lineare Algebra","Matrizen und Vektorräume","kanal","Ein Kurzvideo über Matrixmultiplikation und Skalarprodukte am Beispiel künstlicher Intelligenz."]
+[3,"GndBK2-Owno","KI wirkt magisch, rechnet aber nur größer","Lineare Algebra","Matrizen und Vektorräume","kanal","Ein Kurzvideo über Matrixmultiplikation und Skalarprodukte am Beispiel künstlicher Intelligenz."],
+[2,"6p9VEu-lX3Q","🤯 Mathe-Wettbewerb: Kinderleicht oder Falle? Löse es vor der Auflösung!","Logik und Rätsel","Knobelaufgaben","kanal","Ein Logikrätsel aus einem Mathewettbewerb: Verwandtschaftsbeziehungen Schritt für Schritt auflösen."],
+[2,"_b2uJdW7Ql8","Welche Kurve ist länger: BLAU oder ROT? 🤔","Geometrie","Flächen und Figuren","video","Zwei Kurven aus Kreisbögen mithilfe des Kreisumfangs vergleichen."]
 ]}
