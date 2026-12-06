@@ -1,4 +1,4 @@
-{"stand":"2026-12-05","videos":[
+{"stand":"2026-12-06","videos":[
 [4,"kcxrcAcxEas","70 % haben weniger Taschengeld als der Durchschnitt I musstewissen Mathe","Stochastik","Daten und Statistik","archiv","Ein Taschengeldbeispiel zur Frage, wie viele Werte unter dem Durchschnitt liegen können."],
 [5,"1qKfCJVbGs4","Achsensymmetrie – einfach erklärt | Mathematik | Silicon Valley Kids","Geometrie","Symmetrie","kanal","Ein Einstieg in die Achsensymmetrie."],
 [4,"6EvtpWbPgFw","Binomische Formeln einfache Erklärung I schnell verstehen","Algebra","Gleichungen und Umformen","archiv","Eine Einführung in die binomischen Formeln."],
@@ -541,7 +541,7 @@
 [1,"Sm8DnMbQD00","Ähnlichkeiten - Ähnlichkeitssätze für Dreiecke","Geometrie","Flächen und Figuren","übersicht"],
 [1,"vPqvDAPOytI","Überschlagen - Überschlagrechnung","Grundlagen","Grundrechenarten","übersicht"],
 [0,"Ac08-99XPKw","142857 (Mathe-Song)","Einordnung offen","Thema noch nicht eindeutig","playlist"],
-[3,"RoERVDn12wk","Charakteristisches Polynom | Mathe by Daniel Jung","Einordnung offen","Thema noch nicht eindeutig","kanal"],
+[3,"RoERVDn12wk","Charakteristisches Polynom | Mathe by Daniel Jung","Lineare Algebra","Matrizen und Vektorräume","kanal"],
 [0,"dPCg039QBwQ","Die wildesten reellen Funktionen aller Zeiten","Einordnung offen","Thema noch nicht eindeutig","kanal"],
 [0,"V-0fBBvJiAE","Es ist sehr viel los in der Mathematik","Einordnung offen","Thema noch nicht eindeutig","kanal"],
 [0,"1eDFMQ0rOzU","Euler-Schemata mit akkretiven Operatoren (Mathe-Song)","Einordnung offen","Thema noch nicht eindeutig","playlist"],
@@ -550,7 +550,7 @@
 [0,"0ImH35gLHwQ","Hat OpenAI mathematische Ideen gestohlen?","Einordnung offen","Thema noch nicht eindeutig","kanal"],
 [0,"i3p_nr56PwI","Hauptsatz über symmetrische Polynome (Mathe-Song)","Einordnung offen","Thema noch nicht eindeutig","playlist"],
 [0,"5WXzEbm68XI","Ich habe Erster Obstgarten mathematisch analysiert","Einordnung offen","Thema noch nicht eindeutig","kanal"],
-[2,"zAHVJZFhzjY","Kannst du die Textaufgabe lösen? 🤔","Einordnung offen","Thema noch nicht eindeutig","übersicht"],
+[2,"zAHVJZFhzjY","Kannst du die Textaufgabe lösen? 🤔","Geometrie","Körper","übersicht","Die Kantenlänge eines Würfels aus seinem Volumen mit der Kubikwurzel bestimmen."],
 [0,"ESTXQRTGHiY","Konstruktion eines regelmäßigen Fünfecks (Mathe-Song)","Einordnung offen","Thema noch nicht eindeutig","playlist"],
 [0,"nmtq7MvYLE4","Mathe im Urlaub!? (Mathe-Song)","Einordnung offen","Thema noch nicht eindeutig","playlist"],
 [0,"ck0jtHVotpM","Möndchen des Hippokrates (Mathe-Song)","Einordnung offen","Thema noch nicht eindeutig","playlist"],
@@ -594,5 +594,6 @@
 [6,"APEmd1ySx5g","Minus mit Zehnerübergang 2. Klasse: 32 - 5","Grundlagen","Grundrechenarten","kanal","Eine Minusaufgabe mit Zehnerübergang für die zweite Klasse: 32 − 5."],
 [3,"GndBK2-Owno","KI wirkt magisch, rechnet aber nur größer","Lineare Algebra","Matrizen und Vektorräume","kanal","Ein Kurzvideo über Matrixmultiplikation und Skalarprodukte am Beispiel künstlicher Intelligenz."],
 [2,"6p9VEu-lX3Q","🤯 Mathe-Wettbewerb: Kinderleicht oder Falle? Löse es vor der Auflösung!","Logik und Rätsel","Knobelaufgaben","kanal","Ein Logikrätsel aus einem Mathewettbewerb: Verwandtschaftsbeziehungen Schritt für Schritt auflösen."],
-[2,"_b2uJdW7Ql8","Welche Kurve ist länger: BLAU oder ROT? 🤔","Geometrie","Flächen und Figuren","video","Zwei Kurven aus Kreisbögen mithilfe des Kreisumfangs vergleichen."]
+[2,"_b2uJdW7Ql8","Welche Kurve ist länger: BLAU oder ROT? 🤔","Geometrie","Flächen und Figuren","video","Zwei Kurven aus Kreisbögen mithilfe des Kreisumfangs vergleichen."],
+[1,"MSugcuL-0s0","lineare Funktionen   Schnittpunkt zeicherisch bestimmen 2026","Funktionen","Lineare Funktionen","video","Den Schnittpunkt zweier linearer Funktionen durch Zeichnen und Ablesen bestimmen."]
 ]}
