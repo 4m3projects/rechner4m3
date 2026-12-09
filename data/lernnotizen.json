@@ -25,5 +25,48 @@
       [250, "Weiteres zur Kreisfläche"],
       [338, "Kreisumfang"]
     ]
+  },
+  "4k7EVkm3xNM": {
+    "summary": "Das Video führt das halbschriftliche Teilen an 72 : 3 ein. Danach setzt es die Zerlegung bei größeren Zahlen ein, zum Beispiel bei 639 : 3 und 256 : 4.",
+    "source": "Zusammenfassung und Kapitelzeiten nach der offiziellen Videobeschreibung des Kanals.",
+    "duration": 310,
+    "chapters": [
+      [
+        0,
+        "Einstieg: 72 : 3"
+      ],
+      [
+        14,
+        "Auf drei Teller aufteilen"
+      ],
+      [
+        44,
+        "In teilbare Zahlen zerlegen"
+      ],
+      [
+        79,
+        "Rechenweg im Überblick"
+      ],
+      [
+        94,
+        "Passende Vielfache finden"
+      ],
+      [
+        103,
+        "Mitrechnen: 96 : 4"
+      ],
+      [
+        156,
+        "Beispiel: 639 : 3"
+      ],
+      [
+        208,
+        "Beispiel: 256 : 4"
+      ],
+      [
+        251,
+        "Rückblick und Übungsmaterial"
+      ]
+    ]
   }
 }
